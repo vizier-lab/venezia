@@ -77,14 +77,24 @@ fn mib(bytes: u64) -> f64 {
     bytes as f64 / f64::from(1 << 20)
 }
 
-fn main() -> std::result::Result<(), Box<dyn Error>> {
+fn main() -> std::process::ExitCode {
+    match run() {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("error: {error}");
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
+
+fn run() -> std::result::Result<(), Box<dyn Error>> {
     let a = arguments()?;
     let backend = open_backend(&a.backend, a.memory_limit)?;
     let file = ModelFile::open(&a.model)?;
     let need = file.estimate(&backend, a.context)?;
     println!("Running on {}.", backend.name());
     println!(
-        "Needs {:.0} MiB: {:.0} for weights, {:.0} for the session, {:.0} to work in, {:.0} for the driver.",
+        "Needs {:.0} MiB: {:.0} for weights, {:.0} for the session, {:.0} to work in, {:.0} for everything else.",
         mib(need.total()),
         mib(need.weights),
         mib(need.session),

@@ -3,7 +3,9 @@
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use varangian_core::{Error, Graph, Limits, MemoryEstimate, Plan, Result, WeightId, WeightStore};
+use varangian_core::{
+    Error, Graph, Limits, MemoryEstimate, Plan, Reservation, Result, WeightId, WeightStore,
+};
 use varangian_gguf::GgufFile;
 
 use crate::text::template::{ChatTemplate, Message, Role};
@@ -17,6 +19,8 @@ pub struct ModelFile {
     file: GgufFile,
     graph: Graph,
     context_length: usize,
+    /// What the library keeps in RAM next to the weights and sessions.
+    ram: u64,
 }
 
 impl ModelFile {
@@ -25,7 +29,9 @@ impl ModelFile {
         let file = GgufFile::open(path)?;
         let description = varangian_models::describe(file.header())?;
         tokenizer::check_type(file.header())?;
-        Ok(Self { file, graph: description.graph, context_length: description.context_length })
+        let ram = tokenizer::ram(file.header())?;
+        let context_length = description.context_length;
+        Ok(Self { file, graph: description.graph, context_length, ram })
     }
 
     /// The longest context the model was made for, in tokens.
@@ -34,7 +40,8 @@ impl ModelFile {
     }
 
     /// The memory that the model and one session will need. Loading will not
-    /// use more.
+    /// use more. For a GPU this is the GPU's memory, and for the CPU it is RAM.
+    /// [Checkpoints](crate::Checkpoint) are not included.
     ///
     /// ```no_run
     /// # use varangian::*;
@@ -52,7 +59,12 @@ impl ModelFile {
     /// # }
     /// ```
     pub fn estimate(&self, backend: &Backend, context_length: usize) -> Result<MemoryEstimate> {
-        backend.0.measure(&self.graph, &self.limits(backend, context_length)?)
+        let limits = self.limits(backend, context_length)?;
+        let mut estimate = backend.0.measure(&self.graph, &limits)?;
+        if backend.0.capabilities().uses_ram {
+            estimate.overhead += self.ram;
+        }
+        Ok(estimate)
     }
 
     fn limits(&self, backend: &Backend, context: usize) -> Result<Limits> {
@@ -102,6 +114,8 @@ pub struct Shared {
     pub limits: Limits,
     pub tokenizer: Tokenizer,
     template: ChatTemplate,
+    /// Keeps the memory for the tokenizer counted.
+    _ram: Option<Reservation>,
 }
 
 /// Where one tensor of a loaded model is.
@@ -156,13 +170,15 @@ impl Model {
     /// not fit, this fails before any weights are read.
     pub fn load(file: ModelFile, backend: &Backend, options: LoadOptions) -> Result<Self> {
         let limits = file.limits(backend, options.context_length)?;
-        let ModelFile { mut file, graph, .. } = file;
-        let graph = Arc::new(graph);
-        let needed = backend.0.measure(&graph, &limits)?.total();
+        let needed = file.estimate(backend, options.context_length)?.total();
         let available = backend.0.memory()?.available;
         if needed > available {
             return Err(Error::OutOfMemory { needed, available });
         }
+        let ModelFile { mut file, graph, ram, .. } = file;
+        let graph = Arc::new(graph);
+        let uses_ram = backend.0.capabilities().uses_ram;
+        let ram = uses_ram.then(|| backend.0.reserve(ram)).transpose()?;
         let header = file.header();
         let tokenizer = Tokenizer::new(header, graph.vocabulary())?;
         let template = ChatTemplate::new(header.text("tokenizer.chat_template")?)?;
@@ -208,6 +224,7 @@ impl Model {
                 limits,
                 tokenizer,
                 template,
+                _ram: ram,
             }),
             first: Mutex::new(Some(first)),
         })

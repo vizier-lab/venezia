@@ -20,7 +20,8 @@ pub struct MemoryEstimate {
     pub session: u64,
     /// Temporary values.
     pub working: u64,
-    /// A stated allowance for what the driver adds.
+    /// What comes on top. On a GPU, a stated allowance for the driver. On the
+    /// CPU, the tokenizer and other small things.
     pub overhead: u64,
 }
 

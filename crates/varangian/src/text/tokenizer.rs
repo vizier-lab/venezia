@@ -48,6 +48,32 @@ pub fn check_type(header: &Header) -> Result<()> {
     Ok(())
 }
 
+/// Room for what does not grow with the vocabulary: the buffer for reading the
+/// file, the template, compiled patterns, remembered words and threads. It
+/// also covers memory that the system's allocator keeps after the tokenizer
+/// was built, which was up to 55 MiB on Windows.
+const OTHER_RAM: u64 = 64 << 20;
+
+/// The most RAM that the file's header, the tokenizer and other small things
+/// need together. It is calculated from the sizes of the lists they keep.
+pub fn ram(header: &Header) -> Result<u64> {
+    let tokens = header.texts("tokenizer.ggml.tokens")?;
+    let merges = header.texts("tokenizer.ggml.merges")?;
+    let length = |texts: &[String]| texts.iter().map(|t| t.len() as u64).sum::<u64>();
+    let (n, m) = (tokens.len() as u64, merges.len() as u64);
+    // A text on its own costs the allocator this much on top.
+    const TEXT: u64 = 16;
+    let header = length(tokens) + length(merges) + (n + m) * (TEXT + size_of::<String>() as u64);
+    // Hash tables are at most 7/8 full, have a power of two as size, and need
+    // one more byte for each place.
+    let table = |count: u64, entry: u64| (count * 8 / 7 + 1).next_power_of_two() * (entry + 1);
+    let vocabulary = 2 * (table(n, 32) + length(tokens) + n * TEXT);
+    let pairs = table(m, 16);
+    // The text of each token and where it ends, in lists that grow by doubling.
+    let texts = 2 * length(tokens) + 4 * n;
+    Ok(header + vocabulary + pairs + texts + OTHER_RAM)
+}
+
 /// Byte-level BPE writes every byte as one visible character. This is the way
 /// back: bytes that are not visible were moved to the characters from 256 on.
 fn byte_of(c: char) -> Option<u8> {

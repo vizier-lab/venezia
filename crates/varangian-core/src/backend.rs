@@ -3,7 +3,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use crate::{DType, Error, Graph, MemoryEstimate, OpKind, Result, StateId, WeightId};
+use crate::{DType, Error, Graph, MemoryEstimate, OpKind, Reservation, Result, StateId, WeightId};
 
 /// What a backend supports. Model code may read this, but never which backend
 /// it has.
@@ -17,6 +17,9 @@ pub struct Capabilities {
     /// How many tokens to read at once. A run cannot be interrupted, so a slow
     /// backend asks for fewer.
     pub batch: usize,
+    /// Whether the backend keeps models in system RAM, which it then shares
+    /// with the rest of the library.
+    pub uses_ram: bool,
 }
 
 impl Capabilities {
@@ -102,6 +105,10 @@ pub trait Backend: Send + Sync {
 
     /// Reserves memory for the weights.
     fn allocate_weights(&self, graph: &Graph) -> Result<Box<dyn WeightStore>>;
+
+    /// Counts memory that the library uses next to the backend's own, such as
+    /// for the tokenizer. Only called if [`Capabilities::uses_ram`].
+    fn reserve(&self, bytes: u64) -> Result<Reservation>;
 
     /// Reserves memory for one session and gets the graph ready to run. Fails
     /// if an operation or type is not supported.

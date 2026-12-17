@@ -7,10 +7,11 @@ Internal to the workspace, in `varangian-core`. It exists so that a backend can 
 ```rust
 trait Backend: Send + Sync {
     fn name(&self) -> String;
-    fn capabilities(&self) -> &Capabilities;   // types, operations, batch size
+    fn capabilities(&self) -> &Capabilities;   // types, operations, batch size, whether it uses RAM
     fn memory(&self) -> Result<MemoryInfo>;
     fn measure(&self, graph: &Graph, limits: &Limits) -> Result<MemoryEstimate>;
     fn allocate_weights(&self, graph: &Graph) -> Result<Box<dyn WeightStore>>;
+    fn reserve(&self, bytes: u64) -> Result<Reservation>;   // for the tokenizer, if it uses RAM
     fn prepare(&self, graph: Arc<Graph>, weights: Arc<dyn WeightStore>, limits: Limits)
         -> Result<Box<dyn Plan>>;
 }

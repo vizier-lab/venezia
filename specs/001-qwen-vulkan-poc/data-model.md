@@ -32,7 +32,7 @@ The checked header of one GGUF file. Opening it does not read the weights.
 | weights | Bytes for the weights |
 | session state | Attention cache and linear attention state for the context length |
 | working space | Temporary buffers |
-| overhead | Stated allowance for the driver |
+| overhead | On a GPU, a stated allowance for the driver. On the CPU, the tokenizer and other small things |
 | total | Sum of the above |
 
 **Rules**: calculated from a `ModelFile`, a context length and a backend, without loading. It uses the same calculation as the real allocation and covers one session. Real use is never above the total (SC-007).

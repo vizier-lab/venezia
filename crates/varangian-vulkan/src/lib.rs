@@ -86,6 +86,7 @@ impl VulkanBackend {
                 dtypes: DType::ALL.to_vec(),
                 ops: OpKind::ALL.to_vec(),
                 batch,
+                uses_ram: false,
             },
             testing,
             profile: Arc::default(),
@@ -155,6 +156,10 @@ impl Backend for VulkanBackend {
             gpu: Arc::clone(&self.gpu),
             _reservation: reservation,
         }))
+    }
+
+    fn reserve(&self, bytes: u64) -> Result<Reservation> {
+        self.budget.reserve(bytes, self.gpu.memory_state().free)
     }
 
     fn prepare(

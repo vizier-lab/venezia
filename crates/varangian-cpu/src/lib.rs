@@ -56,6 +56,7 @@ impl CpuBackend {
                 dtypes: DType::ALL.to_vec(),
                 ops: OpKind::ALL.to_vec(),
                 batch: 64,
+                uses_ram: true,
             },
         })
     }
@@ -102,6 +103,10 @@ impl Backend for CpuBackend {
             .map(|w| zeros::<u8>(w.bytes()? as usize))
             .collect::<Result<Vec<_>>>()?;
         Ok(Box::new(CpuWeights { data, _reservation: reservation }))
+    }
+
+    fn reserve(&self, bytes: u64) -> Result<Reservation> {
+        self.budget.reserve(bytes, ram()?.1)
     }
 
     fn prepare(
