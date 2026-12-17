@@ -232,7 +232,9 @@ pub fn known_answers(backend: &dyn Backend, limit: f64) {
 /// Multiplies with weights of every type, and looks up rows of every type. The
 /// answers come from unpacked weights in double precision.
 pub fn weight_types(backend: &dyn Backend, limit: f64) {
-    let (row, rows, count) = (512, 70, 33);
+    // More rows and tokens than backends handle at once, and no multiples of
+    // their tiles.
+    let (row, rows, count) = (512, 2100, 150);
     let mut r = Random::new(1);
     for dtype in DType::ALL {
         let x = r.floats(row * count, -1.0, 1.0);
@@ -248,7 +250,7 @@ pub fn weight_types(backend: &dyn Backend, limit: f64) {
         let shape = [row as u64, rows as u64];
         let tokens: Vec<u32> = (0..count as u32).collect();
         let limits = Limits { context: count, batch: count, outputs: count };
-        for batches in [vec![count], vec![1; count], vec![30, 3]] {
+        for batches in [vec![count], vec![7, 133, 3, 1, 6], vec![30; 5]] {
             let mut g = Builder::default();
             let input = g.input(row, &x);
             let w = g.weight(dtype, &shape, stored.clone());
@@ -262,7 +264,7 @@ pub fn weight_types(backend: &dyn Backend, limit: f64) {
         let table = g.weight(dtype, &shape, stored);
         let y = g.b.embed(table);
         let mut plan = prepare(backend, g.finish(y, false), limits);
-        let picked = [0u32, 69, 3, 3, 41];
+        let picked = [0u32, 2099, 3, 3, 41];
         let ours = run(&mut *plan, &picked, &[5]);
         let expected: Vec<f32> =
             picked.iter().flat_map(|&t| plain[t as usize * row..][..row].to_vec()).collect();

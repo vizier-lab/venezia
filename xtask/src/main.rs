@@ -5,6 +5,7 @@ mod compare;
 mod engine;
 mod fetch;
 mod kernels;
+mod memory;
 mod pins;
 mod scores;
 mod shaders;
@@ -25,6 +26,7 @@ Usage: cargo xtask <command> [--data <folder>]
   bench [--out <file>]  Measure the speed on the GPU, and save a record of it
   bench --profile       Show where the time goes on the GPU
   kernels               Time the GPU's matrix multiplication on its own
+  memory                Compare the memory estimate with real use on the GPU
   shaders [--check]     Compile the shaders. With --check, only see if they are up to date
 
 Commands that use a model take --model <part of its name>, such as 2B.
@@ -80,6 +82,11 @@ fn run() -> Result {
             let check = take_flag(&mut args, "--check");
             no_more(&args)?;
             shaders::run(check)
+        }
+        "memory" => {
+            let only = take_value(&mut args, "--model")?;
+            no_more(&args)?;
+            memory::run(&data, only.as_deref())
         }
         "kernels" => {
             no_more(&args)?;

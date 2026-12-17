@@ -16,8 +16,9 @@ use crate::pipeline::{Key, Push, suffix};
 use crate::profile::{Clock, Profile};
 use crate::{MatrixPath, VulkanWeights};
 
-/// From this many tokens on, matrix shaders are used.
-const MATRIX_TOKENS: usize = 4;
+/// From this many tokens on, a matrix shader is faster than the vector shader.
+/// It always takes the time of a whole tile.
+const MATRIX_TOKENS: usize = 24;
 /// Columns that the matrix shaders take at a time.
 const MATRIX_COLUMNS: usize = 64;
 /// Tokens and keys per group in `attention_coop.comp`.
@@ -438,7 +439,7 @@ impl Run<'_> {
                 let size = [parts as u32, self.tokens as u32];
                 vec![call(&name, &[], push, size, vec![], vec![out])]
             }
-            Op::MatMul { weight, x } => vec![self.mat_mul(weight, x, y)],
+            Op::MatMul { weight, x } => self.mat_mul(weight, x, y),
             Op::RmsNorm { x, weight, eps } => {
                 let group = self.plan.graph.weights()[weight.0].row_len();
                 vec![norm(x, Some(weight), group, eps)]
@@ -606,39 +607,65 @@ impl Run<'_> {
         self.plan.gpu.matrix.filter(|_| self.plan.matrix == MatrixPath::Best)
     }
 
-    fn mat_mul(&self, weight: WeightId, x: ValueId, y: ValueId) -> Dispatch {
+    /// Multiplies whole tiles of tokens with a matrix shader, and the rest with
+    /// the vector shader if there are only a few.
+    fn mat_mul(&self, weight: WeightId, x: ValueId, y: ValueId) -> Vec<Dispatch> {
         let info = &self.plan.graph.weights()[weight.0];
         let (cols, rows, tokens) = (info.row_len(), info.rows(), self.rows(y));
         let (x, out) = (self.range(x), self.range(y));
         let block = info.dtype.block_len();
         let dtype = suffix(info.dtype);
-        let addresses = [self.weight(weight), x.start, out.start];
-        let matrix = self.plan.matrix != MatrixPath::Vectors
-            && tokens >= MATRIX_TOKENS
-            && block > 1
-            && cols.is_multiple_of(MATRIX_COLUMNS);
-        let (shader, constants, push, groups) = if matrix {
-            let push = Push::new(&addresses, &[cols as u32, rows as u32, tokens as u32]);
-            let across = if self.matrix().is_some() { 128 } else { 64 };
-            let groups = [rows.div_ceil(64) as u32, tokens.div_ceil(across) as u32];
-            match self.matrix() {
-                Some(s) => {
-                    let constants = vec![s.m, s.n, s.k, 256 / self.plan.gpu.subgroup_size];
-                    (format!("mul_mat_coop_{dtype}"), constants, push, groups)
-                }
-                None => (format!("mul_mat_shared_{dtype}"), vec![], push, groups),
-            }
+        let tile = if self.matrix().is_some() { 128 } else { 64 };
+        let tiled = if self.plan.matrix == MatrixPath::Vectors
+            || block == 1
+            || !cols.is_multiple_of(MATRIX_COLUMNS)
+        {
+            0
+        } else if tokens % tile < MATRIX_TOKENS {
+            tokens / tile * tile
         } else {
-            let blocks = cols / block;
-            // A power of two, because it divides the 128 threads of a group.
+            tokens
+        };
+        let (middle_x, middle_out) =
+            (x.start + (4 * tiled * cols) as u64, out.start + (4 * tiled * rows) as u64);
+        let mut work = Vec::with_capacity(2);
+        if tiled > 0 {
+            let addresses = [self.weight(weight), x.start, out.start];
+            let (shader, constants) = match self.matrix() {
+                Some(s) => {
+                    let subgroups = 256 / self.plan.gpu.subgroup_size;
+                    (format!("mul_mat_coop_{dtype}"), vec![s.m, s.n, s.k, subgroups])
+                }
+                None => (format!("mul_mat_shared_{dtype}"), vec![]),
+            };
+            work.push(Dispatch {
+                key: Key { shader, constants },
+                push: Push::new(&addresses, &[cols as u32, rows as u32, tiled as u32]),
+                groups: [rows.div_ceil(64) as u32, tiled.div_ceil(tile) as u32],
+                reads: only(x.start..middle_x),
+                writes: only(out.start..middle_out),
+            });
+        }
+        let left = tokens - tiled;
+        if left > 0 {
             // Found by measuring: several rows per thread save memory traffic,
             // but small matrices have too few rows to keep all threads busy.
             let (lanes, each) = if rows >= 2048 { (16, 4) } else { (32, 1) };
-            let lanes = 1 << blocks.min(lanes).ilog2();
-            let push = Push::new(&addresses, &[cols as u32, rows as u32]);
-            let groups = [rows.div_ceil(128 / lanes * each) as u32, tokens as u32];
-            (format!("mul_vec_{dtype}"), vec![lanes as u32, each as u32], push, groups)
-        };
-        Dispatch { key: Key { shader, constants }, push, groups, reads: vec![x], writes: vec![out] }
+            let across = if rows >= 2048 && left > 1 { 4 } else { 1 };
+            // A power of two, because it divides the 128 threads of a group.
+            let lanes = 1 << (cols / block).min(lanes).ilog2();
+            let addresses = [self.weight(weight), middle_x, middle_out];
+            work.push(Dispatch {
+                key: Key {
+                    shader: format!("mul_vec_{dtype}"),
+                    constants: vec![lanes as u32, each as u32, across as u32],
+                },
+                push: Push::new(&addresses, &[cols as u32, rows as u32, left as u32]),
+                groups: [rows.div_ceil(128 / lanes * each) as u32, left.div_ceil(across) as u32],
+                reads: only(middle_x..x.end),
+                writes: only(middle_out..out.end),
+            });
+        }
+        work
     }
 }

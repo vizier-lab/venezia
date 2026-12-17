@@ -120,7 +120,7 @@
 - [X] T044 [P] [US2] Write the Q4_K matrix × matrix shader with shared memory in `crates/varangian-vulkan/shaders/mul_mat_q4k_shared.comp`
 - [X] T045 [P] [US2] Write the Q4_K matrix × matrix shader with cooperative matrix in `crates/varangian-vulkan/shaders/mul_mat_q4k_coop.comp`
 - [X] T046 [US2] Implement `cargo xtask kernels` in `xtask/src/kernels.rs`: run the three shaders on a generated 4,096 × 12,288 Q4_K matrix, check the results against the plain unpacking from T008, and time them with GPU timestamps
-- [ ] T047 [US2] (test machine) Run it, and record the times, the rough ceilings and the chosen default path in `docs/reports/001-speed.md`
+- [X] T047 [US2] (test machine) Run it, and record the times, the rough ceilings and the chosen default path in `docs/reports/001-speed.md`
 
 ### Backend
 
@@ -139,7 +139,7 @@
 - [X] T057 [US2] Implement the score file format and the error measure from R4 in `xtask/src/scores.rs`, refusing comparisons with different checksums, with unit tests. Write the two limits in `xtask/tolerances.toml`, and add `compare gpu` to `xtask/src/compare.rs`
 - [X] T058 [US2] (test machine) Run `compare gpu` on the 2B and then the 9B, and add the results to `docs/reports/001-correctness.md`
 - [X] T059 [P] [US2] Add per-operation GPU timings, off by default, in `crates/varangian-vulkan/src/profile.rs`
-- [ ] T060 [P] [US2] Implement `cargo xtask bench` in `xtask/src/bench.rs`: five runs of each case in R11, with median and spread, saved as the speed record in `contracts/measurements.md`
+- [X] T060 [P] [US2] Implement `cargo xtask bench` in `xtask/src/bench.rs`: five runs of each case in R11, with median and spread, saved as the speed record in `contracts/measurements.md`
 - [ ] T061 [US2] (test machine) Measure and profile the 9B, then fix only large, clear losses in `crates/varangian-vulkan/`, one change at a time. Keep a change only if it measurably helps and `compare gpu` still passes. Record before and after, and where the time goes, in `docs/reports/001-speed.md`
 
 **Checkpoint**: the 9B chats on the GPU with the reference's results. Fine tuning waits for the comparison spec
@@ -154,9 +154,9 @@
 
 - [X] T062 [US3] Write checkpoint tests in `crates/varangian/tests/checkpoint.rs`: identical scores to a full reread on the CPU, two branches from one checkpoint, restoring into another session, outliving its session, continuing after a cancelled reply, and refusal for another model, backend or too small a context
 - [X] T063 [US3] Implement `Checkpoint`, `Session::checkpoint` and `Session::restore` in `crates/varangian/src/checkpoint.rs` as an independent copy in RAM with its identity and last scores (R7). Copy only the used part of the attention cache. A refused restore must leave the session unchanged
-- [ ] T064 [US3] Make state copies to and from the GPU fast enough for the 1-second target in `crates/varangian-vulkan/src/memory.rs`, and run the checkpoint tests on Vulkan (ignored without a GPU)
+- [X] T064 [US3] Make state copies to and from the GPU fast enough for the 1-second target in `crates/varangian-vulkan/src/memory.rs`, and run the checkpoint tests on Vulkan (ignored without a GPU)
 - [X] T065 [US3] Save a checkpoint after each user message in `crates/varangian/examples/chat.rs`, add `--no-checkpoints`, and show how long each reply took to start
-- [ ] T066 [US3] (test machine) Add `compare checkpoint` to `xtask/src/compare.rs` and run it on the 9B. Measure the time to reply after a 10,000-token prompt with 500 new tokens, and record both in `docs/reports/001-checkpoints.md`
+- [X] T066 [US3] (test machine) Add `compare checkpoint` to `xtask/src/compare.rs` and run it on the 9B. Measure the time to reply after a 10,000-token prompt with 500 new tokens, and record both in `docs/reports/001-checkpoints.md`
 
 **Checkpoint**: the main expected advantage for Vizier is measured
 
@@ -169,9 +169,9 @@
 **Independent Test**: the 9B runs with a 16,384-token context under an 8 GiB limit, and is refused under 4 GiB before any weights are uploaded
 
 - [X] T067 [US4] Write refusal tests in `crates/varangian/tests/memory.rs` for both backends: the error states the need and what is available, nothing is uploaded, a second session that does not fit is refused, and dropping models, sessions and checkpoints releases their memory
-- [ ] T068 [US4] Apply the caller's limit and the free budget from `VK_EXT_memory_budget` before allocating in `crates/varangian-vulkan/src/memory.rs`. Never fall back to system memory
+- [X] T068 [US4] Apply the caller's limit and the free budget from `VK_EXT_memory_budget` before allocating in `crates/varangian-vulkan/src/memory.rs`. Never fall back to system memory
 - [X] T069 [P] [US4] Implement `Model::placement` in `crates/varangian/src/model.rs`
-- [ ] T070 [US4] (test machine) Measure the driver overhead and set the stated allowance in `crates/varangian-vulkan/src/memory.rs`
+- [X] T070 [US4] (test machine) Measure the driver overhead and set the stated allowance in `crates/varangian-vulkan/src/memory.rs`
 - [X] T071 [US4] Add `--memory-limit-mib` to `crates/varangian/examples/chat.rs`, and print the estimate and the real use
 - [ ] T072 [US4] (test machine) Run the checks in section 6 of `quickstart.md`, and record estimate, real use and room left on an 8 GB card in `docs/reports/001-memory.md`
 
