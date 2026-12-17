@@ -4,7 +4,7 @@ These notes were worked out while planning the PoC, then moved out of it so that
 
 ## What moved out
 
-| Check | Target in the [PoC issue](https://github.com/vizier-lab/varangian/issues/1) |
+| Check | Target in the [PoC issue](https://github.com/vizier-lab/venezia/issues/1) |
 |---|---|
 | Reference scores match llama.cpp | Within a stated tolerance |
 | Generation speed, 9B | At least 0.7x of llama.cpp Vulkan |
