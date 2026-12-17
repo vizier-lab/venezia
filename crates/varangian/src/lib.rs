@@ -63,3 +63,5 @@ pub use text::template::{Message, Role};
 pub use varangian_core::{Error, MemoryEstimate, MemoryInfo, Result};
 #[cfg(feature = "cpu")]
 pub use varangian_cpu::CpuOptions;
+#[cfg(feature = "vulkan")]
+pub use varangian_vulkan::VulkanOptions;

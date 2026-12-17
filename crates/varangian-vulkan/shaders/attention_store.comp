@@ -1,0 +1,20 @@
+#version 460
+// Adds the keys or values of new tokens to the cache.
+#include "common.glsl"
+
+layout(local_size_x = 256) in;
+
+layout(push_constant) uniform Push {
+    Step step;
+    Floats x;
+    Halves cache;
+    uint count;
+    uint width;
+};
+
+void main() {
+    uint i = group_index() * 256 + gl_LocalInvocationIndex;
+    if (i < count) {
+        cache.v[step.position * width + i] = float16_t(x.v[i]);
+    }
+}

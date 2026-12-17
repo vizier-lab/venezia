@@ -1,0 +1,54 @@
+#version 460
+// Weights times one vector per token. Each group of threads takes a few rows,
+// and the threads of a row take turns with its blocks.
+#include "common.glsl"
+#include "unpack.glsl"
+
+layout(local_size_x = 128) in;
+layout(constant_id = 0) const uint LANES = 16;
+const uint ROWS = 128 / LANES;
+
+layout(push_constant) uniform Push {
+    Weights w;
+    Floats x;
+    Floats y;
+    uint cols;
+    uint rows;
+};
+
+shared float sums[128];
+
+void main() {
+    uint token = gl_WorkGroupID.y;
+    uint lane = gl_LocalInvocationIndex % LANES;
+    uint row = gl_WorkGroupID.x * ROWS + gl_LocalInvocationIndex / LANES;
+    float sum = 0;
+    if (row < rows) {
+#if defined(F32)
+        for (uint i = lane; i < cols; i += LANES) {
+            sum += w.v[row * cols + i] * x.v[token * cols + i];
+        }
+#else
+        uint parts = cols / 32;
+        for (uint block = lane * PARTS_PER_BLOCK; block < parts; block += LANES * PARTS_PER_BLOCK) {
+            for (uint n = block; n < block + PARTS_PER_BLOCK; n++) {
+                Part p = part_at(w, row * parts + n);
+                uint at = token * cols + n * 32;
+                [[unroll]] for (uint i = 0; i < 8; i++) {
+                    uint a = at + 4 * i;
+                    sum += dot(weights_at(w, p, i),
+                               vec4(x.v[a], x.v[a + 1], x.v[a + 2], x.v[a + 3]));
+                }
+            }
+        }
+#endif
+    }
+    sums[gl_LocalInvocationIndex] = sum;
+    barrier();
+    if (lane == 0 && row < rows) {
+        for (uint i = 1; i < LANES; i++) {
+            sum += sums[gl_LocalInvocationIndex + i];
+        }
+        y.v[token * rows + row] = sum;
+    }
+}

@@ -98,7 +98,7 @@
 ### Real files
 
 - [X] T037 [US1] Implement `cargo xtask compare tokens` in `xtask/src/compare.rs`: tokens against Qwen's `tokenizer.json`, and conversations against the examples from T012
-- [ ] T038 [US1] (test machine, needs the maintainer) Approve and run `cargo xtask fetch --accept` (about 7 GB)
+- [X] T038 [US1] (test machine, needs the maintainer) Approve and run `cargo xtask fetch --accept` (about 7 GB)
 - [ ] T039 [US1] (test machine) Run `compare tokens`, then chat with the 2B on the CPU. Check that the 9B also loads and gives a short reply. Record both in `docs/reports/001-correctness.md`
 
 **Checkpoint**: the library works end to end without a GPU
@@ -113,32 +113,32 @@
 
 ### Choosing the multiplication
 
-- [ ] T040 [US2] (test machine, needs the maintainer) Install the Vulkan SDK, and record the `glslc` version in `xtask/pins.toml`
-- [ ] T041 [P] [US2] Implement device selection, capability reading (cooperative matrix sizes, 16-bit floats, memory budget, limits) and clear errors for missing features in `crates/varangian-vulkan/src/device.rs`. Load Vulkan at run time, so a program still starts without it
-- [ ] T042 [P] [US2] Implement `cargo xtask shaders [--check]` in `xtask/src/shaders.rs`: compile `crates/varangian-vulkan/shaders/*.comp` with `glslc`, and store the SPIR-V, source checksums and compiler version. `--check` must work without the Vulkan SDK. Add it to `.github/workflows/ci.yml`
-- [ ] T043 [P] [US2] Write the Q4_K matrix × vector shader in `crates/varangian-vulkan/shaders/mul_vec_q4k.comp`
-- [ ] T044 [P] [US2] Write the Q4_K matrix × matrix shader with shared memory in `crates/varangian-vulkan/shaders/mul_mat_q4k_shared.comp`
-- [ ] T045 [P] [US2] Write the Q4_K matrix × matrix shader with cooperative matrix in `crates/varangian-vulkan/shaders/mul_mat_q4k_coop.comp`
+- [X] T040 [US2] (test machine, needs the maintainer) Install the Vulkan SDK, and record the `glslc` version in `xtask/pins.toml`
+- [X] T041 [P] [US2] Implement device selection, capability reading (cooperative matrix sizes, 16-bit floats, memory budget, limits) and clear errors for missing features in `crates/varangian-vulkan/src/device.rs`. Load Vulkan at run time, so a program still starts without it
+- [X] T042 [P] [US2] Implement `cargo xtask shaders [--check]` in `xtask/src/shaders.rs`: compile `crates/varangian-vulkan/shaders/*.comp` with `glslc`, and store the SPIR-V, source checksums and compiler version. `--check` must work without the Vulkan SDK. Add it to `.github/workflows/ci.yml`
+- [X] T043 [P] [US2] Write the Q4_K matrix × vector shader in `crates/varangian-vulkan/shaders/mul_vec_q4k.comp`
+- [X] T044 [P] [US2] Write the Q4_K matrix × matrix shader with shared memory in `crates/varangian-vulkan/shaders/mul_mat_q4k_shared.comp`
+- [X] T045 [P] [US2] Write the Q4_K matrix × matrix shader with cooperative matrix in `crates/varangian-vulkan/shaders/mul_mat_q4k_coop.comp`
 - [ ] T046 [US2] Implement `cargo xtask kernels` in `xtask/src/kernels.rs`: run the three shaders on a generated 4,096 × 12,288 Q4_K matrix, check the results against the plain unpacking from T008, and time them with GPU timestamps
 - [ ] T047 [US2] (test machine) Run it, and record the times, the rough ceilings and the chosen default path in `docs/reports/001-speed.md`
 
 ### Backend
 
-- [ ] T048 [US2] Implement large-block allocation, upload in pieces and read-back in `crates/varangian-vulkan/src/memory.rs`, using the size calculation from T018
-- [ ] T049 [US2] Implement pipelines and commands that are recorded once and reused, one submission per prompt batch or token, and lost-device errors in `crates/varangian-vulkan/src/plan.rs`
-- [ ] T050 [P] [US2] Extend the multiply shaders to Q5_K, Q6_K and Q8_0 through shared unpacking code in `crates/varangian-vulkan/shaders/unpack.glsl`
-- [ ] T051 [P] [US2] Write the embedding, normalization, element-wise and row-selection shaders in `crates/varangian-vulkan/shaders/basic_*.comp`
-- [ ] T052 [P] [US2] Write the rotary position and attention shaders in `crates/varangian-vulkan/shaders/attention_*.comp`
-- [ ] T053 [P] [US2] Write the convolution and linear attention shaders in `crates/varangian-vulkan/shaders/linear_attention_*.comp`, working on a few state rows per workgroup as described in R3
-- [ ] T054 [US2] Implement the `Backend` trait in `crates/varangian-vulkan/src/lib.rs`, choosing the shared-memory path when cooperative matrix is missing, and add an option for tests to force that path
-- [ ] T055 [US2] Run the shared test set on Vulkan in `crates/varangian-vulkan/tests/ops.rs`, with and without cooperative matrix, marked `#[ignore]` with the reason
-- [ ] T056 [US2] Add `Backend::vulkan` behind the `vulkan` feature in `crates/varangian/src/model.rs`, run the interface tests on it in `crates/varangian/tests/vulkan.rs` (ignored without a GPU), and add `--backend` to `crates/varangian/examples/chat.rs`
+- [X] T048 [US2] Implement large-block allocation, upload in pieces and read-back in `crates/varangian-vulkan/src/memory.rs`, using the size calculation from T018
+- [X] T049 [US2] Implement pipelines and commands that are recorded once and reused, one submission per prompt batch or token, and lost-device errors in `crates/varangian-vulkan/src/plan.rs`
+- [X] T050 [P] [US2] Extend the multiply shaders to Q5_K, Q6_K and Q8_0 through shared unpacking code in `crates/varangian-vulkan/shaders/unpack.glsl`
+- [X] T051 [P] [US2] Write the embedding, normalization, element-wise and row-selection shaders in `crates/varangian-vulkan/shaders/basic_*.comp`
+- [X] T052 [P] [US2] Write the rotary position and attention shaders in `crates/varangian-vulkan/shaders/attention_*.comp`
+- [X] T053 [P] [US2] Write the convolution and linear attention shaders in `crates/varangian-vulkan/shaders/linear_attention_*.comp`, working on a few state rows per workgroup as described in R3
+- [X] T054 [US2] Implement the `Backend` trait in `crates/varangian-vulkan/src/lib.rs`, choosing the shared-memory path when cooperative matrix is missing, and add an option for tests to force that path
+- [X] T055 [US2] Run the shared test set on Vulkan in `crates/varangian-vulkan/tests/ops.rs`, with and without cooperative matrix, marked `#[ignore]` with the reason
+- [X] T056 [US2] Add `Backend::vulkan` behind the `vulkan` feature in `crates/varangian/src/model.rs`, run the interface tests on it in `crates/varangian/tests/vulkan.rs` (ignored without a GPU), and add `--backend` to `crates/varangian/examples/chat.rs`
 
 ### Real files and speed
 
 - [ ] T057 [US2] Implement the score file format and the error measure from R4 in `xtask/src/scores.rs`, refusing comparisons with different checksums, with unit tests. Write the two limits in `xtask/tolerances.toml`, and add `compare gpu` to `xtask/src/compare.rs`
 - [ ] T058 [US2] (test machine) Run `compare gpu` on the 2B and then the 9B, and add the results to `docs/reports/001-correctness.md`
-- [ ] T059 [P] [US2] Add per-operation GPU timings, off by default, in `crates/varangian-vulkan/src/profile.rs`
+- [X] T059 [P] [US2] Add per-operation GPU timings, off by default, in `crates/varangian-vulkan/src/profile.rs`
 - [ ] T060 [P] [US2] Implement `cargo xtask bench` in `xtask/src/bench.rs`: five runs of each case in R11, with median and spread, saved as the speed record in `contracts/measurements.md`
 - [ ] T061 [US2] (test machine) Measure and profile the 9B, then fix only large, clear losses in `crates/varangian-vulkan/`, one change at a time. Keep a change only if it measurably helps and `compare gpu` still passes. Record before and after, and where the time goes, in `docs/reports/001-speed.md`
 

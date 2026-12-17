@@ -17,6 +17,14 @@ impl Backend {
         Ok(Self(Arc::new(varangian_cpu::CpuBackend::new(options)?)))
     }
 
+    /// Runs on a GPU through Vulkan 1.3. Fails with
+    /// [`Error::Unsupported`](crate::Error::Unsupported) if there is no
+    /// suitable GPU or no Vulkan on this system.
+    #[cfg(feature = "vulkan")]
+    pub fn vulkan(options: varangian_vulkan::VulkanOptions) -> Result<Self> {
+        Ok(Self(Arc::new(varangian_vulkan::VulkanBackend::new(options)?)))
+    }
+
     /// Its name, for display.
     pub fn name(&self) -> String {
         self.0.name()

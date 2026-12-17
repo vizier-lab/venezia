@@ -1,0 +1,41 @@
+# Compiled shaders. `cargo xtask shaders` builds them into `compiled/`.
+
+[[shader]]
+source = "mul_vec.comp"
+variants = ["F32", "Q4K", "Q5K", "Q6K", "Q8_0"]
+
+[[shader]]
+source = "mul_mat_shared.comp"
+variants = ["Q4K", "Q5K", "Q6K", "Q8_0"]
+
+[[shader]]
+source = "mul_mat_coop.comp"
+variants = ["Q4K", "Q5K", "Q6K", "Q8_0"]
+
+[[shader]]
+source = "embed.comp"
+variants = ["F32", "Q4K", "Q5K", "Q6K", "Q8_0"]
+
+[[shader]]
+source = "basic_norm.comp"
+
+[[shader]]
+source = "basic_each.comp"
+
+[[shader]]
+source = "basic_slice.comp"
+
+[[shader]]
+source = "attention_rope.comp"
+
+[[shader]]
+source = "attention_store.comp"
+
+[[shader]]
+source = "attention_each.comp"
+
+[[shader]]
+source = "linear_attention_conv.comp"
+
+[[shader]]
+source = "linear_attention_delta.comp"

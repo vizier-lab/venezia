@@ -1,0 +1,36 @@
+#version 460
+// Looks up one row per token.
+#include "common.glsl"
+#include "unpack.glsl"
+
+layout(local_size_x = 64) in;
+
+layout(push_constant) uniform Push {
+    Weights table;
+    Words tokens;
+    Floats y;
+    uint width;
+};
+
+void main() {
+    uint place = gl_WorkGroupID.x * 64 + gl_LocalInvocationIndex;
+    uint token = gl_WorkGroupID.y;
+    uint row = tokens.v[token];
+#if defined(F32)
+    if (place < width) {
+        y.v[token * width + place] = table.v[row * width + place];
+    }
+#else
+    if (place < width / 32) {
+        Part p = part_at(table, row * (width / 32) + place);
+        [[unroll]] for (uint i = 0; i < 8; i++) {
+            vec4 v = weights_at(table, p, i);
+            uint to = token * width + place * 32 + i * 4;
+            y.v[to] = v.x;
+            y.v[to + 1] = v.y;
+            y.v[to + 2] = v.z;
+            y.v[to + 3] = v.w;
+        }
+    }
+#endif
+}

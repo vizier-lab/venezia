@@ -1148,9 +1148,10 @@ version = "0.1.0"
 dependencies = [
  "ash",
  "bytemuck",
- "half",
+ "testkit",
  "tracing",
  "varangian-core",
+ "varangian-cpu",
 ]
 
 [[package]]

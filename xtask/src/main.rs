@@ -3,6 +3,7 @@
 mod compare;
 mod fetch;
 mod pins;
+mod shaders;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -15,6 +16,7 @@ Usage: cargo xtask <command> [--data <folder>]
 
   fetch [--accept]      List the pinned downloads. With --accept, download and check them
   compare tokens        Compare tokens with Qwen's own tokenizer file
+  shaders [--check]     Compile the shaders. With --check, only see if they are up to date
 
 Commands that use a model take --model <part of its name>, such as 2B.
 
@@ -64,6 +66,11 @@ fn run() -> Result {
             let accept = take_flag(&mut args, "--accept");
             no_more(&args)?;
             fetch::run(&data, accept)
+        }
+        "shaders" => {
+            let check = take_flag(&mut args, "--check");
+            no_more(&args)?;
+            shaders::run(check)
         }
         "compare" => {
             let only = take_value(&mut args, "--model")?;

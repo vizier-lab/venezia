@@ -1,0 +1,92 @@
+#version 460
+// Attention of one head of one token per group of threads.
+//
+// Keys are read in chunks, with one thread per key. The softmax is kept
+// relative to the highest score so far, so no list of all scores is needed.
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#include "common.glsl"
+
+#define SIZE 256
+layout(local_size_x = SIZE) in;
+layout(constant_id = 0) const uint HEAD_DIM = 256;
+const uint EACH = (HEAD_DIM + SIZE - 1) / SIZE;
+
+layout(push_constant) uniform Push {
+    Step step;
+    Floats q;
+    Halves keys;
+    Halves values;
+    Floats y;
+    uint heads;
+    uint kv_heads;
+    uint groups;
+    float scale;
+};
+
+shared float weights[SIZE];
+shared float tops[SIZE];
+
+void main() {
+    uint number = group_index();
+    if (number >= groups) {
+        return;
+    }
+    uint id = gl_LocalInvocationIndex;
+    uint token = number / heads;
+    uint head = number % heads;
+    uint row = kv_heads * HEAD_DIM;
+    uint base = head / (heads / kv_heads) * HEAD_DIM;
+    uint total = step.position + token + 1;
+
+    float top = -1e38;
+    float sum = 0;
+    float result[EACH];
+    for (uint i = 0; i < EACH; i++) {
+        result[i] = 0;
+    }
+    for (uint first = 0; first < total; first += SIZE) {
+        uint t = first + id;
+        float score = -1e38;
+        if (t < total) {
+            score = 0;
+            for (uint i = 0; i < HEAD_DIM; i++) {
+                score += q.v[number * HEAD_DIM + i] * float(keys.v[t * row + base + i]);
+            }
+            score *= scale;
+        }
+        float highest = subgroupMax(score);
+        if (subgroupElect()) {
+            tops[gl_SubgroupID] = highest;
+        }
+        barrier();
+        float before = top;
+        for (uint i = 0; i < gl_NumSubgroups; i++) {
+            top = max(top, tops[i]);
+        }
+        weights[id] = t < total ? exp(score - top) : 0.0;
+        barrier();
+        float shrink = first == 0 ? 0.0 : exp(before - top);
+        sum *= shrink;
+        uint count = min(SIZE, total - first);
+        for (uint i = 0; i < EACH; i++) {
+            result[i] *= shrink;
+        }
+        for (uint n = 0; n < count; n++) {
+            float w = weights[n];
+            sum += w;
+            for (uint i = 0; i < EACH; i++) {
+                uint at = i * SIZE + id;
+                if (at < HEAD_DIM) {
+                    result[i] += w * float(values.v[(first + n) * row + base + at]);
+                }
+            }
+        }
+        barrier();
+    }
+    for (uint i = 0; i < EACH; i++) {
+        uint at = i * SIZE + id;
+        if (at < HEAD_DIM) {
+            y.v[number * HEAD_DIM + at] = result[i] / sum;
+        }
+    }
+}

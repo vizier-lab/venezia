@@ -1,0 +1,43 @@
+#version 460
+// A convolution over tokens for each channel. One thread per channel goes
+// through all tokens and then saves the last inputs for the next run.
+#include "common.glsl"
+
+layout(local_size_x = 128) in;
+layout(constant_id = 0) const uint KERNEL = 4;
+
+layout(push_constant) uniform Push {
+    Floats x;
+    Floats weight; // KERNEL numbers per channel
+    Floats state;  // one row per earlier token
+    Floats y;
+    uint tokens;
+    uint channels;
+};
+
+void main() {
+    uint channel = gl_GlobalInvocationID.x;
+    if (channel >= channels) {
+        return;
+    }
+    float w[KERNEL];
+    float window[KERNEL];
+    for (uint i = 0; i < KERNEL; i++) {
+        w[i] = weight.v[channel * KERNEL + i];
+        window[i] = i == 0 ? 0.0 : state.v[(i - 1) * channels + channel];
+    }
+    for (uint t = 0; t < tokens; t++) {
+        for (uint i = 0; i + 1 < KERNEL; i++) {
+            window[i] = window[i + 1];
+        }
+        window[KERNEL - 1] = x.v[t * channels + channel];
+        float sum = 0;
+        for (uint i = 0; i < KERNEL; i++) {
+            sum += w[i] * window[i];
+        }
+        y.v[t * channels + channel] = sum;
+    }
+    for (uint i = 0; i + 1 < KERNEL; i++) {
+        state.v[i * channels + channel] = window[i + 1];
+    }
+}

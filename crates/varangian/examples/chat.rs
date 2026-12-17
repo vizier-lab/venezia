@@ -1,8 +1,8 @@
 //! Chats with a model in the terminal, using only the public interface.
 //!
 //! ```text
-//! cargo run --release --example chat -- <model.gguf>
-//!     [--context 16384] [--memory-limit-mib <n>] [--prompt-file <text>]
+//! cargo run --release --features vulkan --example chat -- <model.gguf>
+//!     [--backend cpu|vulkan] [--context 16384] [--memory-limit-mib <n>] [--prompt-file <text>]
 //!     [--thinking] [--seed <n>] [--no-checkpoints]
 //! ```
 //!
@@ -24,6 +24,7 @@ struct Arguments {
     seed: Option<u64>,
     memory_limit: Option<u64>,
     checkpoints: bool,
+    backend: String,
 }
 
 fn arguments() -> std::result::Result<Arguments, Box<dyn Error>> {
@@ -35,12 +36,14 @@ fn arguments() -> std::result::Result<Arguments, Box<dyn Error>> {
         seed: None,
         memory_limit: None,
         checkpoints: true,
+        backend: if cfg!(feature = "vulkan") { "vulkan" } else { "cpu" }.into(),
     };
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         let mut value = || args.next().ok_or(format!("{arg} needs a value"));
         match arg.as_str() {
             "--context" => a.context = value()?.parse()?,
+            "--backend" => a.backend = value()?,
             "--prompt-file" => a.prompt_file = Some(value()?),
             "--memory-limit-mib" => a.memory_limit = Some(value()?.parse::<u64>()? << 20),
             "--no-checkpoints" => a.checkpoints = false,
@@ -58,13 +61,25 @@ fn arguments() -> std::result::Result<Arguments, Box<dyn Error>> {
     Ok(a)
 }
 
+fn open_backend(
+    name: &str,
+    memory_limit: Option<u64>,
+) -> std::result::Result<Backend, Box<dyn Error>> {
+    match name {
+        "cpu" => Ok(Backend::cpu(CpuOptions { threads: None, memory_limit })?),
+        #[cfg(feature = "vulkan")]
+        "vulkan" => Ok(Backend::vulkan(VulkanOptions { device: None, memory_limit })?),
+        _ => Err(format!("this program was built without the backend {name:?}").into()),
+    }
+}
+
 fn mib(bytes: u64) -> f64 {
     bytes as f64 / f64::from(1 << 20)
 }
 
 fn main() -> std::result::Result<(), Box<dyn Error>> {
     let a = arguments()?;
-    let backend = Backend::cpu(CpuOptions { threads: None, memory_limit: a.memory_limit })?;
+    let backend = open_backend(&a.backend, a.memory_limit)?;
     let file = ModelFile::open(&a.model)?;
     let need = file.estimate(&backend, a.context)?;
     println!("Running on {}.", backend.name());

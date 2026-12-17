@@ -8,3 +8,5 @@
 # Test texts must have the same bytes on every system.
 xtask/prompts/** text eol=lf
 testkit/expected/** text eol=lf
+# Saved scores are numbers, not text.
+testkit/expected/scores/** -text

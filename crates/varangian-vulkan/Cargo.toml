@@ -10,9 +10,12 @@ repository.workspace = true
 [dependencies]
 ash.workspace = true
 bytemuck.workspace = true
-half.workspace = true
 tracing.workspace = true
 varangian-core.workspace = true
+
+[dev-dependencies]
+testkit.workspace = true
+varangian-cpu.workspace = true
 
 [lints]
 workspace = true

@@ -1,0 +1,67 @@
+#version 460
+// The gated update of linear attention. Rows of the state do not depend on
+// each other, so each subgroup takes one row through all tokens and keeps it
+// in registers.
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#include "common.glsl"
+
+layout(local_size_x = 128) in;
+layout(constant_id = 0) const uint DIM = 128;
+// Numbers of a row per thread: DIM / subgroup size, rounded up.
+layout(constant_id = 1) const uint EACH = 4;
+
+layout(push_constant) uniform Push {
+    Floats q;
+    Floats k;
+    Floats v;
+    Floats beta;
+    Floats decay;
+    Floats state;
+    Floats y;
+    uint tokens;
+    uint key_heads;
+    uint value_heads;
+    float scale;
+};
+
+void main() {
+    uint number = gl_WorkGroupID.x * gl_NumSubgroups + gl_SubgroupID;
+    uint head = number / DIM;
+    uint row = number % DIM;
+    if (head >= value_heads) {
+        return;
+    }
+    uint first = gl_SubgroupInvocationID * EACH;
+    uint base = number * DIM + first;
+    float m[EACH];
+    for (uint i = 0; i < EACH; i++) {
+        m[i] = first + i < DIM ? state.v[base + i] : 0.0;
+    }
+    for (uint t = 0; t < tokens; t++) {
+        uint key = (t * key_heads + head % key_heads) * DIM + first;
+        float fade = decay.v[t * value_heads + head];
+        float keys[EACH];
+        float known = 0;
+        for (uint i = 0; i < EACH; i++) {
+            keys[i] = first + i < DIM ? k.v[key + i] : 0.0;
+            m[i] *= fade;
+            known += m[i] * keys[i];
+        }
+        uint at = (t * value_heads + head) * DIM + row;
+        float change = (v.v[at] - subgroupAdd(known)) * beta.v[t * value_heads + head];
+        float found = 0;
+        for (uint i = 0; i < EACH; i++) {
+            m[i] += change * keys[i];
+            found += first + i < DIM ? m[i] * q.v[key + i] : 0.0;
+        }
+        float result = subgroupAdd(found) * scale;
+        if (subgroupElect()) {
+            y.v[at] = result;
+        }
+    }
+    for (uint i = 0; i < EACH; i++) {
+        if (first + i < DIM) {
+            state.v[base + i] = m[i];
+        }
+    }
+}
