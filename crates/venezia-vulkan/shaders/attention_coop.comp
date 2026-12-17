@@ -1,0 +1,189 @@
+#version 460
+// Attention of one head of many tokens per group of threads, with matrix
+// hardware. It works like `attention_each.comp`: keys are read in chunks, and
+// the softmax is kept relative to the highest score so far.
+//
+// The caches already hold 16-bit numbers, so only queries and softmax weights
+// have to be split. See `tile.glsl` for the reason.
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_KHR_shader_subgroup_basic : require
+#pragma use_vulkan_memory_model
+#include "common.glsl"
+#include "split.glsl"
+
+#define TOKENS 64
+#define KEYS 64
+layout(local_size_x = 256) in;
+// The size of one hardware multiplication: M x K times K x N.
+layout(constant_id = 0) const uint M = 16;
+layout(constant_id = 1) const uint N = 16;
+layout(constant_id = 2) const uint K = 16;
+layout(constant_id = 3) const uint SUBGROUPS = 8;
+layout(constant_id = 4) const uint HEAD_DIM = 256;
+
+layout(push_constant) uniform Push {
+    Step step;
+    Halves q; // from `attention_split.comp`
+    Halves keys;
+    Halves values;
+    Floats y;
+    uint heads;
+    uint kv_heads;
+    uint tokens;
+    float scale;
+};
+
+// Scores are M keys x N tokens, results are M tokens x N numbers.
+const uint SCORE_TILES = (KEYS / M) * (TOKENS / N);
+const uint SCORE_EACH = (SCORE_TILES + SUBGROUPS - 1) / SUBGROUPS;
+const uint TILES = (TOKENS / M) * (HEAD_DIM / N);
+const uint EACH = (TILES + SUBGROUPS - 1) / SUBGROUPS;
+
+#define Sum coopmat<float, gl_ScopeSubgroup, M, N, gl_MatrixUseAccumulator>
+#define Left coopmat<float16_t, gl_ScopeSubgroup, M, K, gl_MatrixUseA>
+#define Right coopmat<float16_t, gl_ScopeSubgroup, K, N, gl_MatrixUseB>
+
+shared float scores[TOKENS * KEYS];
+shared float16_t near[TOKENS * KEYS];
+shared float16_t rest[TOKENS * KEYS];
+// For each token, the highest score so far, the sum of the weights, and what
+// to multiply earlier results by.
+shared float tops[TOKENS];
+shared float sums[TOKENS];
+shared float factors[TOKENS * N];
+
+void main() {
+    uint first_token = gl_WorkGroupID.y * TOKENS;
+    uint head = gl_WorkGroupID.x;
+    uint id = gl_LocalInvocationIndex;
+    uint row = kv_heads * HEAD_DIM;
+    uint base = head / (heads / kv_heads) * HEAD_DIM;
+    uint y_row = heads * HEAD_DIM;
+    uint y_base = first_token * y_row + head * HEAD_DIM;
+    // In 16-bit numbers.
+    uint q_row = 2 * y_row;
+    uint q_base = 2 * y_base;
+    uint here = min(TOKENS, tokens - first_token);
+    uint total = step.position + first_token + here;
+
+    if (id < TOKENS) {
+        tops[id] = -1e38;
+        sums[id] = 0;
+    }
+    Sum result[EACH];
+    [[unroll]] for (uint i = 0; i < EACH; i++) {
+        result[i] = Sum(0.0);
+    }
+    for (uint first = 0; first < total; first += KEYS) {
+        [[unroll]] for (uint i = 0; i < SCORE_EACH; i++) {
+            uint tile = i * SUBGROUPS + gl_SubgroupID;
+            uint key = tile % (KEYS / M) * M;
+            uint token = tile / (KEYS / M) * N;
+            // Rows past the end are in the cache or the batch only by chance.
+            if (tile < SCORE_TILES && first + key < total && token < here) {
+                Sum sum = Sum(0.0);
+                Sum small = Sum(0.0);
+                [[unroll]] for (uint k = 0; k < HEAD_DIM; k += K) {
+                    Left left;
+                    coopMatLoad(left, keys.v, (first + key) * row + base + k, row,
+                                gl_CooperativeMatrixLayoutRowMajor);
+                    Right right, right_rest;
+                    uint at = q_base + token * q_row + k;
+                    coopMatLoad(right, q.v, at, q_row, gl_CooperativeMatrixLayoutColumnMajor);
+                    coopMatLoad(right_rest, q.v, at + HEAD_DIM, q_row,
+                                gl_CooperativeMatrixLayoutColumnMajor);
+                    sum = sum + coopMatMulAdd(left, right, Sum(0.0));
+                    small = coopMatMulAdd(left, right_rest, small);
+                }
+                sum = sum + small * (1.0 / REST);
+                coopMatStore(sum, scores, token * KEYS + key, KEYS,
+                             gl_CooperativeMatrixLayoutColumnMajor);
+            }
+        }
+        barrier();
+        // Four threads per token, each with a quarter of the keys.
+        {
+            uint token = id / 4;
+            uint position = step.position + first_token + token;
+            for (uint n = id % 4; n < KEYS; n += 4) {
+                if (token >= here || first + n > position) {
+                    scores[token * KEYS + n] = -1e38;
+                } else {
+                    scores[token * KEYS + n] *= scale;
+                }
+            }
+        }
+        barrier();
+        if (id < TOKENS) {
+            float before = tops[id];
+            float top = before;
+            for (uint n = 0; n < KEYS; n++) {
+                top = max(top, scores[id * KEYS + n]);
+            }
+            float shrink = first == 0 ? 0.0 : exp(before - top);
+            float sum = sums[id] * shrink;
+            for (uint n = 0; n < KEYS; n++) {
+                float s = scores[id * KEYS + n];
+                float w = s > -1e37 ? exp(s - top) : 0.0;
+                sum += w;
+                float r = rounded(w);
+                near[id * KEYS + n] = float16_t(r);
+                rest[id * KEYS + n] = float16_t((w - r) * REST);
+            }
+            tops[id] = top;
+            sums[id] = sum;
+            for (uint n = 0; n < N; n++) {
+                factors[id * N + n] = shrink;
+            }
+        }
+        barrier();
+        [[unroll]] for (uint i = 0; i < EACH; i++) {
+            uint tile = i * SUBGROUPS + gl_SubgroupID;
+            uint token = tile % (TOKENS / M) * M;
+            uint at = tile / (TOKENS / M) * N;
+            if (tile < TILES && token < here) {
+                Sum factor;
+                coopMatLoad(factor, factors, token * N, N, gl_CooperativeMatrixLayoutRowMajor);
+                Sum small = Sum(0.0);
+                Sum sum = Sum(0.0);
+                for (uint k = 0; k < KEYS && first + k < total; k += K) {
+                    Left left, left_rest;
+                    Right right;
+                    coopMatLoad(left, near, token * KEYS + k, KEYS,
+                                gl_CooperativeMatrixLayoutRowMajor);
+                    coopMatLoad(left_rest, rest, token * KEYS + k, KEYS,
+                                gl_CooperativeMatrixLayoutRowMajor);
+                    coopMatLoad(right, values.v, (first + k) * row + base + at, row,
+                                gl_CooperativeMatrixLayoutRowMajor);
+                    sum = sum + coopMatMulAdd(left, right, Sum(0.0));
+                    small = coopMatMulAdd(left_rest, right, small);
+                }
+                [[unroll]] for (uint c = 0; c < factor.length(); c++) {
+                    result[i][c] = result[i][c] * factor[c] + sum[c] + small[c] * (1.0 / REST);
+                }
+            }
+        }
+        barrier();
+    }
+    if (id < TOKENS) {
+        for (uint n = 0; n < N; n++) {
+            factors[id * N + n] = 1.0 / sums[id];
+        }
+    }
+    barrier();
+    [[unroll]] for (uint i = 0; i < EACH; i++) {
+        uint tile = i * SUBGROUPS + gl_SubgroupID;
+        uint token = tile % (TOKENS / M) * M;
+        uint at = tile / (TOKENS / M) * N;
+        if (tile < TILES && token < here) {
+            Sum factor;
+            coopMatLoad(factor, factors, token * N, N, gl_CooperativeMatrixLayoutRowMajor);
+            [[unroll]] for (uint c = 0; c < factor.length(); c++) {
+                result[i][c] = result[i][c] * factor[c];
+            }
+            coopMatStore(result[i], y.v, y_base + token * y_row + at, y_row,
+                         gl_CooperativeMatrixLayoutRowMajor);
+        }
+    }
+}

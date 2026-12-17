@@ -1,0 +1,17 @@
+<|im_start|>system
+You are a patient cooking teacher.<|im_end|>
+<|im_start|>user
+How long do I boil an egg?<|im_end|>
+<|im_start|>assistant
+Six minutes for soft, ten for hard.<|im_end|>
+<|im_start|>user
+And at high altitude?<|im_end|>
+<|im_start|>assistant
+Add a minute or two, because water boils at a lower temperature there.<|im_end|>
+<|im_start|>user
+Thanks! Why does that matter?<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+

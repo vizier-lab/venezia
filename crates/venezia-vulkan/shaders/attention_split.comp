@@ -1,0 +1,36 @@
+#version 460
+// Splits the queries of one head of one token for `attention_coop.comp`, in
+// place: first all 16-bit values, then all rests. Together they are as large as
+// the 32-bit numbers they replace.
+#include "common.glsl"
+#include "split.glsl"
+
+#define SIZE 256
+layout(local_size_x = SIZE) in;
+layout(constant_id = 0) const uint HEAD_DIM = 256;
+
+layout(push_constant) uniform Push {
+    Floats q;
+    uint groups;
+};
+
+shared f16vec2 parts[HEAD_DIM];
+
+void main() {
+    uint number = group_index();
+    if (number >= groups) {
+        return;
+    }
+    Floats full = Floats(uint64_t(q) + 4 * uint64_t(number * HEAD_DIM));
+    Halves split = Halves(uint64_t(full));
+    for (uint i = gl_LocalInvocationIndex; i < HEAD_DIM; i += SIZE) {
+        float v = full.v[i];
+        float near = rounded(v);
+        parts[i] = f16vec2(near, (v - near) * REST);
+    }
+    barrier();
+    for (uint i = gl_LocalInvocationIndex; i < HEAD_DIM; i += SIZE) {
+        split.v[i] = parts[i].x;
+        split.v[HEAD_DIM + i] = parts[i].y;
+    }
+}

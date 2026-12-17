@@ -1,0 +1,10 @@
+[
+  {
+    "role": "system",
+    "content": "Answer in one sentence."
+  },
+  {
+    "role": "user",
+    "content": "Why is the sky blue?"
+  }
+]

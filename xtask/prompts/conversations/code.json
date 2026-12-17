@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "What does this do when `window` is 0?\n\n```rust\nfn moving_average(values: &[f64], window: usize) -> Vec<f64> {\n    if window == 0 || values.len() < window {\n        return Vec::new();\n    }\n    let mut sum: f64 = values[..window].iter().sum();\n    let mut out = vec![sum / window as f64];\n    for i in window..values.len() {\n        sum += values[i] - values[i - window];\n        out.push(sum / window as f64);\t// keeps the sum up to date\n    }\n    out\n}\n```"
+  }
+]

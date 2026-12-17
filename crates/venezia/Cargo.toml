@@ -1,0 +1,32 @@
+[package]
+name = "venezia"
+description = "An embeddable library that runs local language models on consumer hardware"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["cpu"]
+cpu = ["dep:venezia-cpu"]
+vulkan = ["dep:venezia-vulkan"]
+
+[dependencies]
+minijinja.workspace = true
+minijinja-contrib.workspace = true
+tokenizers.workspace = true
+tracing.workspace = true
+venezia-core.workspace = true
+venezia-cpu = { workspace = true, optional = true }
+venezia-gguf.workspace = true
+venezia-models.workspace = true
+venezia-vulkan = { workspace = true, optional = true }
+
+[dev-dependencies]
+ctrlc.workspace = true
+tempfile.workspace = true
+testkit.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,48 @@
+#version 460
+// Scales each group of numbers by its length. One group of threads per group
+// of numbers.
+#include "common.glsl"
+
+#define SIZE 128
+layout(local_size_x = SIZE) in;
+// With weights: the mean of the squares, as in RMS normalization. Without: the
+// sum of the squares.
+layout(constant_id = 0) const bool WEIGHTS = true;
+
+layout(push_constant) uniform Push {
+    Floats x;
+    Floats weight;
+    Floats y;
+    uint group;
+    uint groups;
+    float eps;
+};
+
+shared float sums[SIZE];
+
+void main() {
+    uint number = group_index();
+    if (number >= groups) {
+        return;
+    }
+    uint id = gl_LocalInvocationIndex;
+    uint base = number * group;
+    float sum = 0;
+    for (uint i = id; i < group; i += SIZE) {
+        float v = x.v[base + i];
+        sum += v * v;
+    }
+    sums[id] = sum;
+    barrier();
+    for (uint step = SIZE / 2; step > 0; step /= 2) {
+        if (id < step) {
+            sums[id] += sums[id + step];
+        }
+        barrier();
+    }
+    float total = WEIGHTS ? sums[0] / float(group) : sums[0];
+    float scale = inversesqrt(total + eps);
+    for (uint i = id; i < group; i += SIZE) {
+        y.v[base + i] = x.v[base + i] * scale * (WEIGHTS ? weight.v[i] : 1.0);
+    }
+}

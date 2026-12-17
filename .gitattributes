@@ -1,2 +1,12 @@
 # Shell scripts must keep LF on Windows, or bash fails on them.
 *.sh text eol=lf
+
+# Compiled shaders are checked by checksum, so no line-ending changes.
+*.spv binary
+*.comp text eol=lf
+*.glsl text eol=lf
+# Test texts must have the same bytes on every system.
+xtask/prompts/** text eol=lf
+testkit/expected/** text eol=lf
+# Saved scores are numbers, not text.
+testkit/expected/scores/** -text

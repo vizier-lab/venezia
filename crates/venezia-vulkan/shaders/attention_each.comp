@@ -1,0 +1,118 @@
+#version 460
+// Attention of one head of one token per group of threads.
+//
+// Keys are read in chunks, with one thread per key. The softmax is kept
+// relative to the highest score so far, so no list of all scores is needed.
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#include "common.glsl"
+
+#define SIZE 256
+layout(local_size_x = SIZE) in;
+layout(constant_id = 0) const uint HEAD_DIM = 256;
+// Each thread collects four numbers of the result at a time, from every
+// LANES-th key.
+#define LANES 4
+const uint FOURS = (HEAD_DIM + 3) / 4;
+const uint EACH = (FOURS + SIZE / LANES - 1) / (SIZE / LANES);
+
+layout(push_constant) uniform Push {
+    Step step;
+    Floats q;
+    Halves keys;
+    Halves values;
+    Floats y;
+    uint heads;
+    uint kv_heads;
+    uint groups;
+    float scale;
+    uint start; // the first group, if others are done elsewhere
+};
+
+shared float weights[SIZE];
+shared float tops[SIZE];
+shared vec4 parts[SIZE];
+
+void main() {
+    uint number = start + group_index();
+    if (number >= groups) {
+        return;
+    }
+    uint id = gl_LocalInvocationIndex;
+    uint token = number / heads;
+    uint head = number % heads;
+    uint row = kv_heads * HEAD_DIM;
+    uint base = head / (heads / kv_heads) * HEAD_DIM;
+    uint total = step.position + token + 1;
+
+    float top = -1e38;
+    float sum = 0;
+    vec4 result[EACH];
+    for (uint i = 0; i < EACH; i++) {
+        result[i] = vec4(0);
+    }
+    uint lane = id / (SIZE / LANES);
+    uint place = id % (SIZE / LANES);
+    Floats4 query = Floats4(uint64_t(q) + 4 * uint64_t(number * HEAD_DIM));
+    for (uint first = 0; first < total; first += SIZE) {
+        uint t = first + id;
+        float score = -1e38;
+        if (t < total) {
+            score = 0;
+            Halves4 key = Halves4(uint64_t(keys) + 2 * uint64_t(t * row + base));
+            for (uint i = 0; i < HEAD_DIM / 4; i++) {
+                score += dot(query.v[i], vec4(key.v[i]));
+            }
+            for (uint i = HEAD_DIM / 4 * 4; i < HEAD_DIM; i++) {
+                score += q.v[number * HEAD_DIM + i] * float(keys.v[t * row + base + i]);
+            }
+            score *= scale;
+        }
+        float highest = subgroupMax(score);
+        if (subgroupElect()) {
+            tops[gl_SubgroupID] = highest;
+        }
+        barrier();
+        float before = top;
+        for (uint i = 0; i < gl_NumSubgroups; i++) {
+            top = max(top, tops[i]);
+        }
+        weights[id] = t < total ? exp(score - top) : 0.0;
+        barrier();
+        float shrink = first == 0 ? 0.0 : exp(before - top);
+        sum *= shrink;
+        uint count = min(SIZE, total - first);
+        for (uint i = 0; i < EACH; i++) {
+            result[i] *= shrink;
+        }
+        for (uint n = 0; n < count; n++) {
+            sum += weights[n];
+        }
+        for (uint n = lane; n < count; n += LANES) {
+            Halves4 value = Halves4(uint64_t(values) + 2 * uint64_t((first + n) * row + base));
+            [[unroll]] for (uint i = 0; i < EACH; i++) {
+                uint at = i * (SIZE / LANES) + place;
+                if (at < FOURS) {
+                    // The last one may read past the end of the row, into
+                    // memory that also belongs to the cache.
+                    result[i] += weights[n] * vec4(value.v[at]);
+                }
+            }
+        }
+        barrier();
+    }
+    for (uint i = 0; i < EACH; i++) {
+        uint at = i * (SIZE / LANES) + place;
+        barrier();
+        parts[id] = result[i];
+        barrier();
+        if (lane == 0 && at < FOURS) {
+            vec4 all = parts[place];
+            for (uint l = 1; l < LANES; l++) {
+                all += parts[l * (SIZE / LANES) + place];
+            }
+            for (uint n = 0; n < min(4, HEAD_DIM - 4 * at); n++) {
+                y.v[number * HEAD_DIM + 4 * at + n] = all[n] / sum;
+            }
+        }
+    }
+}

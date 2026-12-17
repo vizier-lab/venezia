@@ -1,0 +1,17 @@
+[package]
+name = "testkit"
+description = "Tiny models and shared backend tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+half.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+venezia-core.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"

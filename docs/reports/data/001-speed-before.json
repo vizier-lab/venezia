@@ -1,0 +1,70 @@
+{
+  "date": 1797500262,
+  "command": "cargo xtask bench --out docs/reports/data/001-speed-before.json",
+  "machine": {
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "driver": "NVIDIA 617.42",
+    "cpu": "AMD Ryzen 7 8700F 8-Core Processor",
+    "ram_bytes": 33950183424,
+    "system": "Windows 11 Pro"
+  },
+  "model": {
+    "name": "Qwen3.5-9B-Q4_K_M.gguf",
+    "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+  },
+  "venezia": {
+    "version": "0.1.0",
+    "commit": "a4bacb278db1a25e011ffc3cbd580d50f3ca6278",
+    "uncommitted_changes": true
+  },
+  "cases": [
+    {
+      "name": "reading a prompt of 512 tokens",
+      "runs": [
+        354.2539184150458,
+        348.1412115150969,
+        360.5551535302997,
+        357.66500913617546,
+        362.15605077880525
+      ],
+      "median": 357.66500913617546,
+      "spread": 0.0391842615456196
+    },
+    {
+      "name": "reading a prompt of 10,240 tokens",
+      "runs": [
+        238.5748468717014,
+        239.74221269063787,
+        239.15117605988922,
+        237.66620274332203,
+        238.70694907352285
+      ],
+      "median": 238.70694907352285,
+      "spread": 0.008696897829633014
+    },
+    {
+      "name": "writing 128 tokens from the start",
+      "runs": [
+        19.146882813433386,
+        19.758542277731102,
+        19.458835198989696,
+        20.288700601293684,
+        19.36589523026473
+      ],
+      "median": 19.458835198989696,
+      "spread": 0.05867862984520167
+    },
+    {
+      "name": "writing 128 tokens after 10,240",
+      "runs": [
+        14.095623321072232,
+        13.83833960855186,
+        14.066863097222136,
+        14.209692746700082,
+        14.170085125900762
+      ],
+      "median": 14.095623321072232,
+      "spread": 0.02634527964386414
+    }
+  ]
+}

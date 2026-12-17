@@ -1,0 +1,20 @@
+[package]
+name = "venezia-models"
+description = "Model families supported by Venezia"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+venezia-core.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+testkit.workspace = true
+venezia-cpu.workspace = true
+venezia-gguf.workspace = true
+
+[lints]
+workspace = true

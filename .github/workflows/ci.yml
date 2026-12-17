@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99 --profile minimal --component clippy,rustfmt
+          rustup default 1.99
+      - run: cargo fmt --check
+      - run: cargo clippy --workspace --all-targets --locked
+      - run: cargo clippy --workspace --all-targets --all-features --locked
+      # Compares checksums only. Compiling needs the Vulkan SDK.
+      - run: cargo run --locked -p xtask -- shaders --check
+      # Tests that need a GPU or a real model are listed as ignored.
+      - run: cargo test --workspace --locked
+      - run: cargo test --workspace --all-features --locked
+      - name: No other engine and no HTTP client in the library
+        run: |
+          tree=$(cargo tree --locked -p venezia --all-features -e normal,build --prefix none --target all)
+          if echo "$tree" | grep -iE '^(llama|ggml|candle|onnx|ort|tch|burn|mistralrs|reqwest|hyper|ureq|curl|hf-hub|attohttpc|isahc)'; then
+            echo "The library must not contain another inference engine or an HTTP client."
+            exit 1
+          fi

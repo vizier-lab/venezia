@@ -1,7 +1,10 @@
 <!--
 Sync Impact Report
 ==================
-Version: 1.0.0 (first version)
+Version: 1.0.0 -> 1.0.1
+1.0.1: the project was renamed from Varangian to Venezia. Wording only, no rule
+changed, and no template is affected.
+1.0.0: first version.
 Adapted from the Vizier constitution 2.6.0. Kept: lean scope, traits over
 branching, portability, one error type, lint, comment and commit rules.
 Dropped: everything about the WebUI, design mockups, storage backends,
@@ -13,16 +16,16 @@ Templates:
   - .specify/templates/spec-template.md ✅ no change needed
 -->
 
-# Varangian Constitution
+# Venezia Constitution
 
-Varangian is an embeddable Rust library that runs local language models on
+Venezia is an embeddable Rust library that runs local language models on
 ordinary consumer hardware. It is shaped for Vizier first and usable by any
 Rust project. It is not an app or a server.
 
 ## Core Principles
 
 ### I. Narrow by Design
-Varangian MUST run a few models well rather than many models somehow. A new
+Venezia MUST run a few models well rather than many models somehow. A new
 model family, file format, tensor type, backend or public option needs a real
 user for it now, named in its spec; "llama.cpp has it" is not a reason. GGUF
 is the only weight format until a spec shows a need it cannot meet. An HTTP
@@ -71,7 +74,7 @@ Without a trusted slow path, neither can be found.
 a target only guides the work if missing it can change the plan.
 
 ### IV. A Good Guest in Its Host
-Varangian runs inside someone else's process.
+Venezia runs inside someone else's process.
 
 - No crate may depend on a Vizier crate, and the public API MUST NOT use
   Vizier's concepts. Vizier's needs set the priorities; the API expresses them
@@ -135,7 +138,7 @@ takes the host application down with it.
 
 ## Technology Constraints
 
-- **Rust, without another engine underneath**: Varangian MUST NOT wrap or link
+- **Rust, without another engine underneath**: Venezia MUST NOT wrap or link
   llama.cpp, ggml or another inference engine. llama.cpp is a test and
   benchmark tool, never a dependency of a published crate.
 - **Borrow solved problems**: tokenization, templates, grammars and memory
@@ -198,4 +201,4 @@ the Sync Impact Report at the top and bump the version:
 principles, Principle II first. A deviation is justified in the plan's
 Complexity Tracking table or the pull request, or the change is revised.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17
+**Version**: 1.0.1 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17

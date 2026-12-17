@@ -1,0 +1,51 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "testkit", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+repository = "https://github.com/vizier-lab/venezia"
+
+[workspace.dependencies]
+venezia = { path = "crates/venezia", version = "0.1.0" }
+venezia-core = { path = "crates/venezia-core", version = "0.1.0" }
+venezia-cpu = { path = "crates/venezia-cpu", version = "0.1.0" }
+venezia-gguf = { path = "crates/venezia-gguf", version = "0.1.0" }
+venezia-models = { path = "crates/venezia-models", version = "0.1.0" }
+venezia-vulkan = { path = "crates/venezia-vulkan", version = "0.1.0" }
+testkit = { path = "testkit" }
+
+ash = { version = "0.38", default-features = false, features = ["loaded", "std"] }
+ctrlc = "3"
+bytemuck = "1"
+half = { version = "2", features = ["bytemuck"] }
+minijinja = { version = "3", default-features = false, features = ["adjacent_loop_items", "builtins", "fuel", "json", "macros", "std_collections"] }
+minijinja-contrib = { version = "3", default-features = false, features = ["pycompat"] }
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+tempfile = "3"
+thiserror = "2"
+tokenizers = { version = "0.23.2", default-features = false, features = ["fancy-regex"] }
+toml = "1"
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+expect_used = "warn"
+print_stderr = "warn"
+print_stdout = "warn"
+undocumented_unsafe_blocks = "warn"
+unwrap_used = "warn"
+
+# The reference backend is plain loops, which are unusably slow without
+# optimization, also in tests.
+[profile.dev]
+opt-level = 2

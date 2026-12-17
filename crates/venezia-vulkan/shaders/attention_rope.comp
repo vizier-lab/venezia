@@ -1,0 +1,32 @@
+#version 460
+// Turns pairs of numbers by an angle that depends on the token's position.
+#include "common.glsl"
+
+layout(local_size_x = 256) in;
+
+layout(push_constant) uniform Push {
+    Floats x;
+    Floats turns; // per token: `half` cosines, then as many sines
+    Floats y;
+    uint count;
+    uint width;
+    uint head_dim;
+    uint half_dims;
+};
+
+void main() {
+    uint i = group_index() * 256 + gl_LocalInvocationIndex;
+    if (i >= count) {
+        return;
+    }
+    uint place = i % width % head_dim;
+    float v = x.v[i];
+    if (place < 2 * half_dims) {
+        uint pair = place % half_dims;
+        uint at = i / width * 2 * half_dims + pair;
+        float c = turns.v[at];
+        float s = turns.v[at + half_dims];
+        v = place < half_dims ? v * c - x.v[i + half_dims] * s : v * c + x.v[i - half_dims] * s;
+    }
+    y.v[i] = v;
+}

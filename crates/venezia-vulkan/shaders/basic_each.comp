@@ -1,0 +1,43 @@
+#version 460
+// Operations that treat every number on its own.
+#include "common.glsl"
+
+layout(local_size_x = 256) in;
+layout(constant_id = 0) const uint OP = 0;
+
+layout(push_constant) uniform Push {
+    Floats a;
+    Floats b;
+    Floats y;
+    uint count;
+    uint b_count; // `b` repeats after this many
+};
+
+// ln(1 + e) for e from 0 to 1, as 2 atanh(e / (2 + e)). The built-in logarithm
+// is too inexact near 1 for small e.
+float ln_1p(float e) {
+    float z = e / (2.0 + e);
+    float s = z * z; // at most 1/9, so eight terms are enough
+    float sum = 1.0 / 15.0;
+    [[unroll]] for (int n = 13; n > 0; n -= 2) {
+        sum = sum * s + 1.0 / float(n);
+    }
+    return 2.0 * z * sum;
+}
+
+void main() {
+    uint i = group_index() * 256 + gl_LocalInvocationIndex;
+    if (i >= count) {
+        return;
+    }
+    float v = a.v[i];
+    switch (OP) {
+        case 0: v += b.v[i % b_count]; break;
+        case 1: v *= b.v[i % b_count]; break;
+        case 2: v = v / (1.0 + exp(-v)); break;
+        case 3: v = 1.0 / (1.0 + exp(-v)); break;
+        case 4: v = max(v, 0.0) + ln_1p(exp(-abs(v))); break;
+        case 5: v = exp(v); break;
+    }
+    y.v[i] = v;
+}

@@ -1,0 +1,15 @@
+/target/
+# Downloaded models and other large files, never committed.
+/.data/
+*.gguf
+__pycache__/
+.venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# A shader build that failed
+/crates/venezia-vulkan/shaders/compiled.new/

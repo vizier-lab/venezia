@@ -1,0 +1,21 @@
+#version 460
+// Keeps `len` numbers from `offset` on in each group.
+#include "common.glsl"
+
+layout(local_size_x = 256) in;
+
+layout(push_constant) uniform Push {
+    Floats x;
+    Floats y;
+    uint count; // of results
+    uint group;
+    uint offset;
+    uint len;
+};
+
+void main() {
+    uint i = group_index() * 256 + gl_LocalInvocationIndex;
+    if (i < count) {
+        y.v[i] = x.v[i / len * group + offset + i % len];
+    }
+}

@@ -1,0 +1,7 @@
+<|im_start|>user
+Name three things you would take to a lighthouse.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+

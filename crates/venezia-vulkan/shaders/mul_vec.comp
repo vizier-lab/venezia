@@ -1,0 +1,103 @@
+#version 460
+// Weights times one or a few vectors. The threads of a group share a few sets
+// of rows, and the threads of a set take turns with the blocks.
+//
+// Each thread works on EACH rows and ACROSS tokens at once. Every weight needs
+// a number from the vector, which is larger than the weight, so loading it once
+// for several rows saves most of the memory traffic. With several tokens, the
+// weights are loaded once for all of them.
+#include "common.glsl"
+#include "unpack.glsl"
+
+#define SIZE 128
+layout(local_size_x = SIZE) in;
+layout(constant_id = 0) const uint LANES = 16;
+layout(constant_id = 1) const uint EACH = 4;
+layout(constant_id = 2) const uint ACROSS = 1;
+const uint SETS = SIZE / LANES;
+const uint SUMS = EACH * ACROSS;
+
+layout(push_constant) uniform Push {
+    Weights w;
+    Floats x;
+    Floats y;
+    uint cols;
+    uint rows;
+    uint tokens;
+};
+
+shared float sums[SIZE * SUMS];
+
+void main() {
+    uint first_token = gl_WorkGroupID.y * ACROSS;
+    uint lane = gl_LocalInvocationIndex % LANES;
+    uint first = (gl_WorkGroupID.x * SETS + gl_LocalInvocationIndex / LANES) * EACH;
+    float sum[SUMS];
+    [[unroll]] for (uint i = 0; i < SUMS; i++) {
+        sum[i] = 0;
+    }
+#if defined(F32)
+    for (uint i = lane; i < cols; i += LANES) {
+        [[unroll]] for (uint t = 0; t < ACROSS; t++) {
+            if (first_token + t < tokens) {
+                float v = x.v[(first_token + t) * cols + i];
+                [[unroll]] for (uint r = 0; r < EACH; r++) {
+                    if (first + r < rows) {
+                        sum[t * EACH + r] += w.v[(first + r) * cols + i] * v;
+                    }
+                }
+            }
+        }
+    }
+#else
+    uint parts = cols / 32;
+    for (uint block = lane * PARTS_PER_BLOCK; block < parts; block += LANES * PARTS_PER_BLOCK) {
+        [[unroll]] for (uint n = block; n < block + PARTS_PER_BLOCK; n++) {
+            Part p[EACH];
+            [[unroll]] for (uint r = 0; r < EACH; r++) {
+                if (first + r < rows) {
+                    p[r] = part_at(w, (first + r) * parts + n);
+                }
+            }
+            [[unroll]] for (uint t = 0; t < ACROSS; t++) {
+                if (first_token + t < tokens) {
+                    Floats4 x4 = Floats4(uint64_t(x) + 4 * uint64_t((first_token + t) * cols));
+                    vec4 v[8];
+                    vec2 plain = vec2(0);
+                    [[unroll]] for (uint i = 0; i < 8; i++) {
+                        v[i] = x4.v[n * 8 + i];
+#if defined(Q4K) || defined(Q5K)
+                        plain[i / 4] += dot(v[i], vec4(1));
+#endif
+                    }
+                    [[unroll]] for (uint r = 0; r < EACH; r++) {
+                        if (first + r < rows) {
+                            vec2 product = vec2(0);
+                            [[unroll]] for (uint i = 0; i < 8; i++) {
+                                product[i / 4] += dot(numbers_at(p[r], i), v[i]);
+                            }
+                            sum[t * EACH + r] += dot(p[r].scale, product) + dot(p[r].offset, plain);
+                        }
+                    }
+                }
+            }
+        }
+    }
+#endif
+    [[unroll]] for (uint i = 0; i < SUMS; i++) {
+        sums[gl_LocalInvocationIndex * SUMS + i] = sum[i];
+    }
+    barrier();
+    if (lane == 0) {
+        [[unroll]] for (uint i = 0; i < SUMS; i++) {
+            uint row = first + i % EACH;
+            uint token = first_token + i / EACH;
+            if (row < rows && token < tokens) {
+                for (uint l = 1; l < LANES; l++) {
+                    sum[i] += sums[(gl_LocalInvocationIndex + l) * SUMS + i];
+                }
+                y.v[token * rows + row] = sum[i];
+            }
+        }
+    }
+}

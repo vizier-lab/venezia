@@ -1,0 +1,850 @@
+Harbour logbook, kept by whoever is awake.
+
+Day 1. Weather: light rain from the west.
+The lamp at the north pier failed at 15:02. Tomas replaced it before the evening ferry.
+A crate marked for the dry dock was delivered to the ferry landing. Inside were 10 jars of canvas and a letter for Wulan.
+Idris and Piet moved 477 crates of paint from the dry dock to the ferry landing, and the count came out 5 short.
+
+Day 2. Weather: a clear sky and a hard wind.
+A small boat asked for shelter at the old warehouse. Idris let it in and wrote down its name, which nobody could read.
+A small boat asked for shelter at the north pier. Ngozi let it in and wrote down its name, which nobody could read.
+The lamp at the dry dock failed at 20:12. Tomas replaced it before the evening ferry.
+
+Day 3. Weather: low cloud.
+Ngozi found 198 sacks of flour behind the customs shed. Hana remembers ordering only 9.
+A small boat asked for shelter at the dry dock. Mara let it in and wrote down its name, which nobody could read.
+Idris repaired the winch at the north pier with rope and a good deal of patience.
+
+Day 4. Weather: low cloud.
+Two visitors asked Piet the way to the old warehouse. They came back an hour later from the signal tower.
+Tomas found 159 sacks of iron nails behind the dry dock. Piet remembers ordering only 11.
+
+Day 5. Weather: fog until noon.
+Ngozi found 74 sacks of copper wire behind the north pier. Idris remembers ordering only 6.
+A crate marked for the dry dock was delivered to the customs shed. Inside were 9 jars of lamp oil and a letter for Mara.
+
+Day 6. Weather: no wind at all.
+A small boat asked for shelter at the customs shed. Wulan let it in and wrote down its name, which nobody could read.
+Piet repaired the winch at the customs shed with coffee and a good deal of patience.
+Mara and Ngozi moved 309 crates of coffee from the old warehouse to the ferry landing, and the count came out 3 short.
+
+Day 7. Weather: a clear sky and a hard wind.
+Salma and Ngozi moved 473 crates of flour from the old warehouse to the ferry landing, and the count came out 9 short.
+
+Day 8. Weather: light rain from the west.
+Two visitors asked Idris the way to the customs shed. They came back an hour later from the old warehouse.
+Ngozi repaired the winch at the old warehouse with flour and a good deal of patience.
+Salma repaired the winch at the dry dock with dried fish and a good deal of patience.
+
+Day 9. Weather: a short hailstorm after lunch.
+A small boat asked for shelter at the customs shed. Ngozi let it in and wrote down its name, which nobody could read.
+
+Day 10. Weather: a clear sky and a hard wind.
+Hana repaired the winch at the ferry landing with paint and a good deal of patience.
+A crate marked for the old warehouse was delivered to the customs shed. Inside were 9 jars of coffee and a letter for Wulan.
+Piet and Idris moved 349 crates of rope from the north pier to the old warehouse, and the count came out 5 short.
+
+Day 11. Weather: a short hailstorm after lunch.
+Salma and Ngozi moved 465 crates of paint from the dry dock to the signal tower, and the count came out 5 short.
+Piet repaired the winch at the dry dock with coffee and a good deal of patience.
+Two visitors asked Piet the way to the old warehouse. They came back an hour later from the dry dock.
+
+Day 12. Weather: low cloud.
+Hana and Wulan moved 414 crates of window glass from the ferry landing to the old warehouse, and the count came out 9 short.
+
+Day 13. Weather: a short hailstorm after lunch.
+A small boat asked for shelter at the ferry landing. Wulan let it in and wrote down its name, which nobody could read.
+A crate marked for the customs shed was delivered to the signal tower. Inside were 2 jars of paint and a letter for Piet.
+A small boat asked for shelter at the dry dock. Mara let it in and wrote down its name, which nobody could read.
+
+Day 14. Weather: a short hailstorm after lunch.
+Mara and Tomas moved 129 crates of flour from the north pier to the old warehouse, and the count came out 6 short.
+
+Day 15. Weather: low cloud.
+The lamp at the customs shed failed at 10:51. Ngozi replaced it before the evening ferry.
+A crate marked for the ferry landing was delivered to the old warehouse. Inside were 9 jars of window glass and a letter for Tomas.
+
+Day 16. Weather: a short hailstorm after lunch.
+The lamp at the north pier failed at 12:26. Idris replaced it before the evening ferry.
+Two visitors asked Idris the way to the customs shed. They came back an hour later from the north pier.
+Wulan repaired the winch at the ferry landing with canvas and a good deal of patience.
+
+Day 17. Weather: no wind at all.
+A crate marked for the customs shed was delivered to the signal tower. Inside were 9 jars of copper wire and a letter for Idris.
+Wulan repaired the winch at the north pier with lamp oil and a good deal of patience.
+A small boat asked for shelter at the old warehouse. Ngozi let it in and wrote down its name, which nobody could read.
+
+Day 18. Weather: light rain from the west.
+Idris repaired the winch at the signal tower with window glass and a good deal of patience.
+
+Day 19. Weather: fog until noon.
+Two visitors asked Ngozi the way to the dry dock. They came back an hour later from the old warehouse.
+A crate marked for the signal tower was delivered to the old warehouse. Inside were 6 jars of rope and a letter for Wulan.
+
+Day 20. Weather: a short hailstorm after lunch.
+The tide table was wrong by 8 minutes, so Ngozi corrected it by hand and told Hana.
+
+Day 21. Weather: heavy swell.
+Idris proposed painting the signal tower green. Ngozi proposed not painting it at all.
+A crate marked for the dry dock was delivered to the ferry landing. Inside were 7 jars of copper wire and a letter for Piet.
+
+Day 22. Weather: a clear sky and a hard wind.
+Two visitors asked Ngozi the way to the old warehouse. They came back an hour later from the ferry landing.
+The lamp at the customs shed failed at 6:57. Salma replaced it before the evening ferry.
+
+Day 23. Weather: heavy swell.
+Idris repaired the winch at the north pier with dried fish and a good deal of patience.
+Salma and Mara moved 463 crates of dried fish from the ferry landing to the customs shed, and the count came out 10 short.
+
+Day 24. Weather: light rain from the west.
+Mara and Wulan moved 280 crates of dried fish from the customs shed to the signal tower, and the count came out 5 short.
+Salma repaired the winch at the old warehouse with window glass and a good deal of patience.
+Tomas proposed painting the ferry landing green. Hana proposed not painting it at all.
+
+Day 25. Weather: a short hailstorm after lunch.
+Piet and Tomas moved 433 crates of coffee from the ferry landing to the customs shed, and the count came out 2 short.
+
+Day 26. Weather: light rain from the west.
+The lamp at the north pier failed at 9:28. Mara replaced it before the evening ferry.
+Tomas proposed painting the signal tower green. Salma proposed not painting it at all.
+
+Day 27. Weather: heavy swell.
+Two visitors asked Idris the way to the customs shed. They came back an hour later from the old warehouse.
+Two visitors asked Mara the way to the ferry landing. They came back an hour later from the signal tower.
+A crate marked for the customs shed was delivered to the north pier. Inside were 5 jars of lamp oil and a letter for Piet.
+
+Day 28. Weather: a clear sky and a hard wind.
+Piet repaired the winch at the customs shed with flour and a good deal of patience.
+Piet repaired the winch at the dry dock with flour and a good deal of patience.
+A small boat asked for shelter at the signal tower. Mara let it in and wrote down its name, which nobody could read.
+
+Day 29. Weather: a short hailstorm after lunch.
+Wulan repaired the winch at the signal tower with flour and a good deal of patience.
+Idris repaired the winch at the dry dock with canvas and a good deal of patience.
+The lamp at the ferry landing failed at 5:39. Tomas replaced it before the evening ferry.
+
+Day 30. Weather: a short hailstorm after lunch.
+A small boat asked for shelter at the customs shed. Idris let it in and wrote down its name, which nobody could read.
+
+Day 31. Weather: fog until noon.
+A crate marked for the customs shed was delivered to the old warehouse. Inside were 3 jars of canvas and a letter for Piet.
+
+Day 32. Weather: low cloud.
+A crate marked for the old warehouse was delivered to the dry dock. Inside were 8 jars of paint and a letter for Mara.
+Wulan and Salma moved 446 crates of canvas from the dry dock to the north pier, and the count came out 11 short.
+
+Day 33. Weather: light rain from the west.
+Piet and Hana moved 332 crates of copper wire from the north pier to the dry dock, and the count came out 11 short.
+Mara and Hana moved 32 crates of dried fish from the customs shed to the ferry landing, and the count came out 4 short.
+
+Day 34. Weather: light rain from the west.
+A crate marked for the ferry landing was delivered to the north pier. Inside were 7 jars of window glass and a letter for Tomas.
+
+Day 35. Weather: light rain from the west.
+The tide table was wrong by 10 minutes, so Ngozi corrected it by hand and told Hana.
+Idris repaired the winch at the customs shed with coffee and a good deal of patience.
+
+Day 36. Weather: no wind at all.
+Wulan proposed painting the customs shed green. Mara proposed not painting it at all.
+Idris found 138 sacks of canvas behind the north pier. Hana remembers ordering only 9.
+
+Day 37. Weather: no wind at all.
+Idris proposed painting the north pier green. Salma proposed not painting it at all.
+Mara repaired the winch at the dry dock with dried fish and a good deal of patience.
+Salma found 437 sacks of coffee behind the north pier. Ngozi remembers ordering only 5.
+
+Day 38. Weather: light rain from the west.
+Tomas proposed painting the customs shed green. Mara proposed not painting it at all.
+Salma and Hana moved 80 crates of paint from the customs shed to the north pier, and the count came out 6 short.
+A crate marked for the north pier was delivered to the signal tower. Inside were 3 jars of flour and a letter for Tomas.
+
+Day 39. Weather: low cloud.
+Salma proposed painting the customs shed green. Piet proposed not painting it at all.
+A crate marked for the signal tower was delivered to the old warehouse. Inside were 6 jars of lamp oil and a letter for Tomas.
+
+Day 40. Weather: low cloud.
+Ngozi found 420 sacks of iron nails behind the north pier. Idris remembers ordering only 4.
+A small boat asked for shelter at the customs shed. Tomas let it in and wrote down its name, which nobody could read.
+A small boat asked for shelter at the ferry landing. Idris let it in and wrote down its name, which nobody could read.
+
+Day 41. Weather: light rain from the west.
+The lamp at the ferry landing failed at 14:23. Hana replaced it before the evening ferry.
+A crate marked for the customs shed was delivered to the dry dock. Inside were 5 jars of dried fish and a letter for Salma.
+
+Day 42. Weather: no wind at all.
+Ngozi repaired the winch at the ferry landing with iron nails and a good deal of patience.
+
+Day 43. Weather: no wind at all.
+Two visitors asked Mara the way to the old warehouse. They came back an hour later from the dry dock.
+Wulan proposed painting the dry dock green. Piet proposed not painting it at all.
+
+Day 44. Weather: light rain from the west.
+Salma proposed painting the signal tower green. Piet proposed not painting it at all.
+Two visitors asked Salma the way to the customs shed. They came back an hour later from the signal tower.
+
+Day 45. Weather: a clear sky and a hard wind.
+Mara repaired the winch at the ferry landing with coffee and a good deal of patience.
+A crate marked for the old warehouse was delivered to the customs shed. Inside were 2 jars of window glass and a letter for Wulan.
+Two visitors asked Ngozi the way to the signal tower. They came back an hour later from the old warehouse.
+
+Day 46. Weather: a short hailstorm after lunch.
+A crate marked for the old warehouse was delivered to the dry dock. Inside were 9 jars of lamp oil and a letter for Mara.
+Two visitors asked Piet the way to the dry dock. They came back an hour later from the customs shed.
+
+Day 47. Weather: low cloud.
+Ngozi repaired the winch at the customs shed with coffee and a good deal of patience.
+Salma and Tomas moved 371 crates of rope from the ferry landing to the dry dock, and the count came out 11 short.
+The lamp at the north pier failed at 7:51. Piet replaced it before the evening ferry.
+
+Day 48. Weather: low cloud.
+A small boat asked for shelter at the ferry landing. Ngozi let it in and wrote down its name, which nobody could read.
+
+Day 49. Weather: a short hailstorm after lunch.
+A crate marked for the signal tower was delivered to the ferry landing. Inside were 10 jars of lamp oil and a letter for Hana.
+The tide table was wrong by 11 minutes, so Ngozi corrected it by hand and told Idris.
+
+Day 50. Weather: a clear sky and a hard wind.
+The lamp at the dry dock failed at 16:38. Ngozi replaced it before the evening ferry.
+A crate marked for the customs shed was delivered to the dry dock. Inside were 5 jars of iron nails and a letter for Ngozi.
+Piet proposed painting the signal tower green. Mara proposed not painting it at all.
+
+Day 51. Weather: no wind at all.
+The tide table was wrong by 2 minutes, so Wulan corrected it by hand and told Mara.
+The tide table was wrong by 8 minutes, so Ngozi corrected it by hand and told Piet.
+Wulan proposed painting the north pier green. Mara proposed not painting it at all.
+
+Day 52. Weather: low cloud.
+Two visitors asked Hana the way to the customs shed. They came back an hour later from the old warehouse.
+A small boat asked for shelter at the dry dock. Tomas let it in and wrote down its name, which nobody could read.
+Mara repaired the winch at the old warehouse with copper wire and a good deal of patience.
+
+Day 53. Weather: no wind at all.
+The lamp at the ferry landing failed at 14:13. Ngozi replaced it before the evening ferry.
+
+Day 54. Weather: light rain from the west.
+Wulan repaired the winch at the ferry landing with coffee and a good deal of patience.
+The lamp at the ferry landing failed at 19:14. Hana replaced it before the evening ferry.
+Salma and Mara moved 459 crates of dried fish from the signal tower to the dry dock, and the count came out 9 short.
+
+Day 55. Weather: a short hailstorm after lunch.
+A crate marked for the old warehouse was delivered to the ferry landing. Inside were 6 jars of coffee and a letter for Mara.
+Idris and Tomas moved 60 crates of lamp oil from the dry dock to the north pier, and the count came out 11 short.
+
+Day 56. Weather: low cloud.
+A crate marked for the dry dock was delivered to the north pier. Inside were 9 jars of dried fish and a letter for Piet.
+Wulan proposed painting the customs shed green. Tomas proposed not painting it at all.
+The lamp at the customs shed failed at 16:58. Mara replaced it before the evening ferry.
+
+Day 57. Weather: low cloud.
+Two visitors asked Mara the way to the dry dock. They came back an hour later from the ferry landing.
+Tomas proposed painting the customs shed green. Idris proposed not painting it at all.
+The lamp at the dry dock failed at 9:22. Salma replaced it before the evening ferry.
+
+Day 58. Weather: no wind at all.
+Idris and Hana moved 203 crates of copper wire from the dry dock to the signal tower, and the count came out 6 short.
+A small boat asked for shelter at the north pier. Piet let it in and wrote down its name, which nobody could read.
+Piet and Wulan moved 177 crates of copper wire from the old warehouse to the dry dock, and the count came out 6 short.
+
+Day 59. Weather: heavy swell.
+Ngozi and Wulan moved 127 crates of iron nails from the customs shed to the signal tower, and the count came out 6 short.
+
+Day 60. Weather: heavy swell.
+Wulan found 88 sacks of coffee behind the customs shed. Salma remembers ordering only 7.
+Wulan repaired the winch at the old warehouse with iron nails and a good deal of patience.
+
+Day 61. Weather: light rain from the west.
+Tomas and Wulan moved 396 crates of iron nails from the old warehouse to the dry dock, and the count came out 2 short.
+Two visitors asked Mara the way to the dry dock. They came back an hour later from the signal tower.
+
+Day 62. Weather: low cloud.
+Piet repaired the winch at the signal tower with paint and a good deal of patience.
+
+Day 63. Weather: low cloud.
+The tide table was wrong by 4 minutes, so Idris corrected it by hand and told Wulan.
+Salma and Hana moved 417 crates of canvas from the signal tower to the old warehouse, and the count came out 10 short.
+The tide table was wrong by 7 minutes, so Piet corrected it by hand and told Hana.
+
+Day 64. Weather: light rain from the west.
+Salma and Mara moved 325 crates of window glass from the signal tower to the old warehouse, and the count came out 4 short.
+
+Day 65. Weather: a short hailstorm after lunch.
+Salma proposed painting the ferry landing green. Tomas proposed not painting it at all.
+
+Day 66. Weather: a clear sky and a hard wind.
+Salma repaired the winch at the customs shed with iron nails and a good deal of patience.
+Mara found 396 sacks of window glass behind the ferry landing. Idris remembers ordering only 9.
+Two visitors asked Hana the way to the north pier. They came back an hour later from the ferry landing.
+
+Day 67. Weather: low cloud.
+A small boat asked for shelter at the signal tower. Idris let it in and wrote down its name, which nobody could read.
+
+Day 68. Weather: a clear sky and a hard wind.
+The tide table was wrong by 3 minutes, so Mara corrected it by hand and told Salma.
+A crate marked for the north pier was delivered to the customs shed. Inside were 7 jars of paint and a letter for Idris.
+
+Day 69. Weather: low cloud.
+The tide table was wrong by 8 minutes, so Tomas corrected it by hand and told Wulan.
+A crate marked for the north pier was delivered to the ferry landing. Inside were 4 jars of lamp oil and a letter for Wulan.
+Two visitors asked Wulan the way to the ferry landing. They came back an hour later from the dry dock.
+
+Day 70. Weather: no wind at all.
+The tide table was wrong by 11 minutes, so Idris corrected it by hand and told Mara.
+The tide table was wrong by 11 minutes, so Ngozi corrected it by hand and told Tomas.
+
+Day 71. Weather: fog until noon.
+A small boat asked for shelter at the old warehouse. Wulan let it in and wrote down its name, which nobody could read.
+Idris found 141 sacks of window glass behind the signal tower. Wulan remembers ordering only 11.
+A small boat asked for shelter at the customs shed. Idris let it in and wrote down its name, which nobody could read.
+
+Day 72. Weather: heavy swell.
+Salma and Idris moved 204 crates of rope from the dry dock to the ferry landing, and the count came out 8 short.
+Tomas and Idris moved 158 crates of coffee from the dry dock to the old warehouse, and the count came out 3 short.
+
+Day 73. Weather: no wind at all.
+Piet and Ngozi moved 169 crates of canvas from the dry dock to the ferry landing, and the count came out 2 short.
+
+Day 74. Weather: heavy swell.
+A crate marked for the signal tower was delivered to the old warehouse. Inside were 4 jars of canvas and a letter for Hana.
+
+Day 75. Weather: low cloud.
+Hana and Mara moved 386 crates of dried fish from the old warehouse to the signal tower, and the count came out 9 short.
+Hana found 329 sacks of copper wire behind the north pier. Piet remembers ordering only 4.
+
+Day 76. Weather: a clear sky and a hard wind.
+A small boat asked for shelter at the ferry landing. Salma let it in and wrote down its name, which nobody could read.
+
+Day 77. Weather: a short hailstorm after lunch.
+A small boat asked for shelter at the old warehouse. Tomas let it in and wrote down its name, which nobody could read.
+Piet repaired the winch at the customs shed with coffee and a good deal of patience.
+
+Day 78. Weather: light rain from the west.
+Piet proposed painting the customs shed green. Wulan proposed not painting it at all.
+
+Day 79. Weather: low cloud.
+A crate marked for the dry dock was delivered to the ferry landing. Inside were 5 jars of rope and a letter for Salma.
+A crate marked for the dry dock was delivered to the signal tower. Inside were 4 jars of copper wire and a letter for Salma.
+The lamp at the signal tower failed at 10:56. Hana replaced it before the evening ferry.
+
+Day 80. Weather: light rain from the west.
+The tide table was wrong by 9 minutes, so Tomas corrected it by hand and told Hana.
+Ngozi repaired the winch at the dry dock with paint and a good deal of patience.
+
+Day 81. Weather: low cloud.
+Two visitors asked Salma the way to the signal tower. They came back an hour later from the old warehouse.
+Mara found 280 sacks of flour behind the old warehouse. Ngozi remembers ordering only 6.
+
+Day 82. Weather: low cloud.
+Two visitors asked Piet the way to the signal tower. They came back an hour later from the ferry landing.
+Mara found 201 sacks of dried fish behind the ferry landing. Piet remembers ordering only 11.
+
+Day 83. Weather: heavy swell.
+A crate marked for the north pier was delivered to the ferry landing. Inside were 8 jars of canvas and a letter for Hana.
+Idris found 29 sacks of rope behind the ferry landing. Piet remembers ordering only 4.
+
+Day 84. Weather: fog until noon.
+Salma and Idris moved 381 crates of paint from the old warehouse to the north pier, and the count came out 4 short.
+
+Day 85. Weather: heavy swell.
+Two visitors asked Hana the way to the north pier. They came back an hour later from the old warehouse.
+
+Day 86. Weather: no wind at all.
+The lamp at the old warehouse failed at 8:59. Ngozi replaced it before the evening ferry.
+Idris and Wulan moved 383 crates of window glass from the customs shed to the dry dock, and the count came out 3 short.
+The tide table was wrong by 3 minutes, so Idris corrected it by hand and told Wulan.
+
+Day 87. Weather: heavy swell.
+Hana repaired the winch at the customs shed with window glass and a good deal of patience.
+
+Day 88. Weather: light rain from the west.
+Idris found 279 sacks of flour behind the signal tower. Piet remembers ordering only 3.
+Piet proposed painting the dry dock green. Hana proposed not painting it at all.
+
+Day 89. Weather: a clear sky and a hard wind.
+A small boat asked for shelter at the ferry landing. Wulan let it in and wrote down its name, which nobody could read.
+Piet proposed painting the customs shed green. Ngozi proposed not painting it at all.
+Ngozi and Hana moved 48 crates of window glass from the ferry landing to the old warehouse, and the count came out 10 short.
+
+Day 90. Weather: light rain from the west.
+Salma found 441 sacks of iron nails behind the old warehouse. Idris remembers ordering only 4.
+
+Day 91. Weather: a clear sky and a hard wind.
+A small boat asked for shelter at the old warehouse. Salma let it in and wrote down its name, which nobody could read.
+
+Day 92. Weather: a clear sky and a hard wind.
+Tomas found 468 sacks of dried fish behind the north pier. Mara remembers ordering only 10.
+Tomas found 328 sacks of copper wire behind the customs shed. Ngozi remembers ordering only 8.
+
+Day 93. Weather: light rain from the west.
+The tide table was wrong by 9 minutes, so Mara corrected it by hand and told Wulan.
+A crate marked for the dry dock was delivered to the customs shed. Inside were 8 jars of dried fish and a letter for Salma.
+Salma repaired the winch at the ferry landing with copper wire and a good deal of patience.
+
+Day 94. Weather: heavy swell.
+The lamp at the ferry landing failed at 17:56. Mara replaced it before the evening ferry.
+Hana repaired the winch at the customs shed with dried fish and a good deal of patience.
+A crate marked for the dry dock was delivered to the north pier. Inside were 7 jars of paint and a letter for Hana.
+
+Day 95. Weather: fog until noon.
+Hana repaired the winch at the ferry landing with copper wire and a good deal of patience.
+A small boat asked for shelter at the customs shed. Piet let it in and wrote down its name, which nobody could read.
+Ngozi proposed painting the signal tower green. Wulan proposed not painting it at all.
+
+Day 96. Weather: fog until noon.
+The tide table was wrong by 11 minutes, so Hana corrected it by hand and told Ngozi.
+Two visitors asked Salma the way to the dry dock. They came back an hour later from the old warehouse.
+Mara and Idris moved 182 crates of canvas from the ferry landing to the old warehouse, and the count came out 7 short.
+
+Day 97. Weather: low cloud.
+The lamp at the signal tower failed at 6:45. Piet replaced it before the evening ferry.
+
+Day 98. Weather: fog until noon.
+A small boat asked for shelter at the signal tower. Wulan let it in and wrote down its name, which nobody could read.
+The lamp at the ferry landing failed at 14:03. Hana replaced it before the evening ferry.
+Two visitors asked Ngozi the way to the customs shed. They came back an hour later from the ferry landing.
+
+Day 99. Weather: heavy swell.
+Two visitors asked Idris the way to the customs shed. They came back an hour later from the dry dock.
+
+Day 100. Weather: no wind at all.
+Salma proposed painting the old warehouse green. Wulan proposed not painting it at all.
+A small boat asked for shelter at the signal tower. Idris let it in and wrote down its name, which nobody could read.
+
+Day 101. Weather: low cloud.
+A crate marked for the signal tower was delivered to the old warehouse. Inside were 3 jars of lamp oil and a letter for Hana.
+
+Day 102. Weather: heavy swell.
+The tide table was wrong by 4 minutes, so Hana corrected it by hand and told Piet.
+The tide table was wrong by 11 minutes, so Mara corrected it by hand and told Wulan.
+
+Day 103. Weather: a clear sky and a hard wind.
+A crate marked for the ferry landing was delivered to the old warehouse. Inside were 10 jars of dried fish and a letter for Mara.
+Salma proposed painting the customs shed green. Wulan proposed not painting it at all.
+
+Day 104. Weather: light rain from the west.
+The tide table was wrong by 3 minutes, so Wulan corrected it by hand and told Idris.
+
+Day 105. Weather: a short hailstorm after lunch.
+A crate marked for the signal tower was delivered to the old warehouse. Inside were 5 jars of copper wire and a letter for Idris.
+The tide table was wrong by 7 minutes, so Hana corrected it by hand and told Ngozi.
+A small boat asked for shelter at the ferry landing. Piet let it in and wrote down its name, which nobody could read.
+
+Day 106. Weather: light rain from the west.
+Ngozi and Wulan moved 164 crates of flour from the ferry landing to the signal tower, and the count came out 2 short.
+
+Day 107. Weather: no wind at all.
+Two visitors asked Tomas the way to the ferry landing. They came back an hour later from the customs shed.
+The tide table was wrong by 9 minutes, so Salma corrected it by hand and told Tomas.
+Two visitors asked Idris the way to the north pier. They came back an hour later from the signal tower.
+
+Day 108. Weather: light rain from the west.
+The lamp at the dry dock failed at 18:07. Hana replaced it before the evening ferry.
+The tide table was wrong by 3 minutes, so Tomas corrected it by hand and told Piet.
+
+Day 109. Weather: a clear sky and a hard wind.
+Idris found 288 sacks of flour behind the signal tower. Ngozi remembers ordering only 11.
+
+Day 110. Weather: heavy swell.
+Idris repaired the winch at the north pier with flour and a good deal of patience.
+Ngozi proposed painting the ferry landing green. Tomas proposed not painting it at all.
+
+Day 111. Weather: low cloud.
+Piet proposed painting the customs shed green. Wulan proposed not painting it at all.
+
+Day 112. Weather: no wind at all.
+A crate marked for the ferry landing was delivered to the dry dock. Inside were 7 jars of paint and a letter for Idris.
+
+Day 113. Weather: a clear sky and a hard wind.
+Idris proposed painting the signal tower green. Salma proposed not painting it at all.
+A crate marked for the customs shed was delivered to the old warehouse. Inside were 4 jars of coffee and a letter for Salma.
+A small boat asked for shelter at the north pier. Wulan let it in and wrote down its name, which nobody could read.
+
+Day 114. Weather: a clear sky and a hard wind.
+A crate marked for the dry dock was delivered to the customs shed. Inside were 4 jars of lamp oil and a letter for Idris.
+A small boat asked for shelter at the ferry landing. Wulan let it in and wrote down its name, which nobody could read.
+Two visitors asked Piet the way to the dry dock. They came back an hour later from the old warehouse.
+
+Day 115. Weather: a clear sky and a hard wind.
+Wulan found 232 sacks of coffee behind the ferry landing. Hana remembers ordering only 2.
+Two visitors asked Piet the way to the dry dock. They came back an hour later from the north pier.
+Mara repaired the winch at the signal tower with canvas and a good deal of patience.
+
+Day 116. Weather: fog until noon.
+The tide table was wrong by 3 minutes, so Ngozi corrected it by hand and told Hana.
+
+Day 117. Weather: heavy swell.
+Two visitors asked Tomas the way to the customs shed. They came back an hour later from the ferry landing.
+Wulan found 226 sacks of coffee behind the old warehouse. Tomas remembers ordering only 3.
+
+Day 118. Weather: a short hailstorm after lunch.
+Piet proposed painting the north pier green. Mara proposed not painting it at all.
+
+Day 119. Weather: low cloud.
+Mara repaired the winch at the ferry landing with copper wire and a good deal of patience.
+The lamp at the signal tower failed at 20:14. Ngozi replaced it before the evening ferry.
+The tide table was wrong by 5 minutes, so Wulan corrected it by hand and told Hana.
+
+Day 120. Weather: low cloud.
+A crate marked for the old warehouse was delivered to the customs shed. Inside were 10 jars of window glass and a letter for Piet.
+Mara and Idris moved 184 crates of iron nails from the customs shed to the old warehouse, and the count came out 4 short.
+Piet repaired the winch at the dry dock with canvas and a good deal of patience.
+
+Day 121. Weather: fog until noon.
+Piet repaired the winch at the ferry landing with canvas and a good deal of patience.
+A crate marked for the dry dock was delivered to the customs shed. Inside were 10 jars of window glass and a letter for Tomas.
+Hana found 294 sacks of window glass behind the ferry landing. Tomas remembers ordering only 6.
+
+Day 122. Weather: no wind at all.
+Two visitors asked Ngozi the way to the signal tower. They came back an hour later from the customs shed.
+Ngozi proposed painting the signal tower green. Piet proposed not painting it at all.
+
+Day 123. Weather: no wind at all.
+A crate marked for the old warehouse was delivered to the ferry landing. Inside were 10 jars of canvas and a letter for Tomas.
+Mara and Piet moved 424 crates of lamp oil from the old warehouse to the ferry landing, and the count came out 5 short.
+
+Day 124. Weather: a clear sky and a hard wind.
+Idris proposed painting the dry dock green. Tomas proposed not painting it at all.
+Two visitors asked Ngozi the way to the customs shed. They came back an hour later from the old warehouse.
+Two visitors asked Piet the way to the signal tower. They came back an hour later from the dry dock.
+
+Day 125. Weather: fog until noon.
+The tide table was wrong by 10 minutes, so Salma corrected it by hand and told Idris.
+
+Day 126. Weather: heavy swell.
+A small boat asked for shelter at the dry dock. Salma let it in and wrote down its name, which nobody could read.
+
+Day 127. Weather: a short hailstorm after lunch.
+A small boat asked for shelter at the dry dock. Tomas let it in and wrote down its name, which nobody could read.
+
+Day 128. Weather: heavy swell.
+A crate marked for the old warehouse was delivered to the customs shed. Inside were 3 jars of paint and a letter for Mara.
+Mara found 363 sacks of iron nails behind the dry dock. Tomas remembers ordering only 2.
+
+Day 129. Weather: light rain from the west.
+Two visitors asked Tomas the way to the ferry landing. They came back an hour later from the north pier.
+Two visitors asked Hana the way to the ferry landing. They came back an hour later from the customs shed.
+The lamp at the signal tower failed at 11:00. Wulan replaced it before the evening ferry.
+
+Day 130. Weather: a short hailstorm after lunch.
+Two visitors asked Hana the way to the north pier. They came back an hour later from the old warehouse.
+A small boat asked for shelter at the ferry landing. Piet let it in and wrote down its name, which nobody could read.
+Wulan found 162 sacks of coffee behind the old warehouse. Tomas remembers ordering only 9.
+
+Day 131. Weather: fog until noon.
+Ngozi proposed painting the old warehouse green. Idris proposed not painting it at all.
+
+Day 132. Weather: light rain from the west.
+Salma and Piet moved 282 crates of dried fish from the dry dock to the customs shed, and the count came out 11 short.
+A crate marked for the signal tower was delivered to the old warehouse. Inside were 11 jars of copper wire and a letter for Tomas.
+
+Day 133. Weather: no wind at all.
+Piet repaired the winch at the signal tower with copper wire and a good deal of patience.
+The tide table was wrong by 4 minutes, so Hana corrected it by hand and told Salma.
+
+Day 134. Weather: heavy swell.
+A small boat asked for shelter at the signal tower. Idris let it in and wrote down its name, which nobody could read.
+
+Day 135. Weather: heavy swell.
+Idris repaired the winch at the signal tower with flour and a good deal of patience.
+
+Day 136. Weather: a clear sky and a hard wind.
+Two visitors asked Piet the way to the dry dock. They came back an hour later from the signal tower.
+The lamp at the north pier failed at 18:05. Wulan replaced it before the evening ferry.
+Two visitors asked Piet the way to the north pier. They came back an hour later from the dry dock.
+
+Day 137. Weather: light rain from the west.
+The lamp at the signal tower failed at 10:12. Tomas replaced it before the evening ferry.
+A crate marked for the customs shed was delivered to the north pier. Inside were 7 jars of dried fish and a letter for Piet.
+The lamp at the signal tower failed at 15:47. Idris replaced it before the evening ferry.
+
+Day 138. Weather: a clear sky and a hard wind.
+Two visitors asked Wulan the way to the north pier. They came back an hour later from the ferry landing.
+Hana repaired the winch at the north pier with coffee and a good deal of patience.
+Wulan found 369 sacks of canvas behind the old warehouse. Idris remembers ordering only 2.
+
+Day 139. Weather: heavy swell.
+A crate marked for the old warehouse was delivered to the signal tower. Inside were 7 jars of rope and a letter for Wulan.
+Idris found 306 sacks of lamp oil behind the signal tower. Salma remembers ordering only 7.
+
+Day 140. Weather: light rain from the west.
+A small boat asked for shelter at the north pier. Piet let it in and wrote down its name, which nobody could read.
+Tomas proposed painting the signal tower green. Piet proposed not painting it at all.
+
+Day 141. Weather: no wind at all.
+Idris and Hana moved 194 crates of rope from the customs shed to the signal tower, and the count came out 6 short.
+
+Day 142. Weather: a short hailstorm after lunch.
+Salma repaired the winch at the signal tower with paint and a good deal of patience.
+Ngozi found 220 sacks of paint behind the signal tower. Mara remembers ordering only 9.
+A crate marked for the ferry landing was delivered to the dry dock. Inside were 5 jars of iron nails and a letter for Hana.
+
+Day 143. Weather: light rain from the west.
+A small boat asked for shelter at the signal tower. Idris let it in and wrote down its name, which nobody could read.
+Wulan and Hana moved 179 crates of coffee from the signal tower to the ferry landing, and the count came out 8 short.
+
+Day 144. Weather: heavy swell.
+Mara proposed painting the dry dock green. Piet proposed not painting it at all.
+The tide table was wrong by 9 minutes, so Wulan corrected it by hand and told Salma.
+
+Day 145. Weather: heavy swell.
+Mara proposed painting the signal tower green. Ngozi proposed not painting it at all.
+
+Day 146. Weather: a short hailstorm after lunch.
+A small boat asked for shelter at the old warehouse. Wulan let it in and wrote down its name, which nobody could read.
+
+Day 147. Weather: no wind at all.
+Two visitors asked Salma the way to the signal tower. They came back an hour later from the customs shed.
+A small boat asked for shelter at the ferry landing. Hana let it in and wrote down its name, which nobody could read.
+Two visitors asked Idris the way to the north pier. They came back an hour later from the signal tower.
+
+Day 148. Weather: heavy swell.
+Two visitors asked Piet the way to the signal tower. They came back an hour later from the dry dock.
+The lamp at the old warehouse failed at 8:39. Idris replaced it before the evening ferry.
+
+Day 149. Weather: fog until noon.
+A small boat asked for shelter at the north pier. Wulan let it in and wrote down its name, which nobody could read.
+A small boat asked for shelter at the signal tower. Ngozi let it in and wrote down its name, which nobody could read.
+
+Day 150. Weather: fog until noon.
+The tide table was wrong by 5 minutes, so Piet corrected it by hand and told Ngozi.
+Two visitors asked Idris the way to the customs shed. They came back an hour later from the dry dock.
+
+Day 151. Weather: no wind at all.
+Ngozi and Idris moved 379 crates of coffee from the customs shed to the north pier, and the count came out 7 short.
+
+Day 152. Weather: no wind at all.
+Hana proposed painting the north pier green. Ngozi proposed not painting it at all.
+The tide table was wrong by 6 minutes, so Tomas corrected it by hand and told Salma.
+
+Day 153. Weather: fog until noon.
+A small boat asked for shelter at the signal tower. Salma let it in and wrote down its name, which nobody could read.
+Piet found 194 sacks of window glass behind the signal tower. Mara remembers ordering only 9.
+Two visitors asked Mara the way to the old warehouse. They came back an hour later from the signal tower.
+
+Day 154. Weather: low cloud.
+A crate marked for the customs shed was delivered to the north pier. Inside were 3 jars of paint and a letter for Tomas.
+Tomas and Ngozi moved 431 crates of rope from the ferry landing to the signal tower, and the count came out 11 short.
+The lamp at the dry dock failed at 21:36. Ngozi replaced it before the evening ferry.
+
+Day 155. Weather: a clear sky and a hard wind.
+The lamp at the dry dock failed at 21:51. Ngozi replaced it before the evening ferry.
+A small boat asked for shelter at the signal tower. Piet let it in and wrote down its name, which nobody could read.
+
+Day 156. Weather: heavy swell.
+Piet found 386 sacks of dried fish behind the signal tower. Ngozi remembers ordering only 5.
+
+Day 157. Weather: no wind at all.
+Two visitors asked Hana the way to the dry dock. They came back an hour later from the ferry landing.
+
+Day 158. Weather: light rain from the west.
+Two visitors asked Idris the way to the north pier. They came back an hour later from the dry dock.
+
+Day 159. Weather: a short hailstorm after lunch.
+Tomas proposed painting the signal tower green. Hana proposed not painting it at all.
+The lamp at the north pier failed at 16:31. Wulan replaced it before the evening ferry.
+
+Day 160. Weather: a clear sky and a hard wind.
+Wulan found 95 sacks of rope behind the old warehouse. Tomas remembers ordering only 4.
+Mara proposed painting the dry dock green. Piet proposed not painting it at all.
+The tide table was wrong by 8 minutes, so Mara corrected it by hand and told Wulan.
+
+Day 161. Weather: fog until noon.
+The lamp at the customs shed failed at 8:11. Tomas replaced it before the evening ferry.
+
+Day 162. Weather: fog until noon.
+Salma and Ngozi moved 13 crates of rope from the old warehouse to the ferry landing, and the count came out 6 short.
+Idris proposed painting the dry dock green. Salma proposed not painting it at all.
+
+Day 163. Weather: no wind at all.
+Mara and Tomas moved 419 crates of coffee from the old warehouse to the north pier, and the count came out 9 short.
+Two visitors asked Mara the way to the dry dock. They came back an hour later from the old warehouse.
+A small boat asked for shelter at the old warehouse. Salma let it in and wrote down its name, which nobody could read.
+
+Day 164. Weather: a clear sky and a hard wind.
+Mara and Wulan moved 67 crates of coffee from the signal tower to the north pier, and the count came out 6 short.
+A crate marked for the north pier was delivered to the old warehouse. Inside were 4 jars of lamp oil and a letter for Piet.
+
+Day 165. Weather: light rain from the west.
+The lamp at the dry dock failed at 13:18. Idris replaced it before the evening ferry.
+Two visitors asked Ngozi the way to the customs shed. They came back an hour later from the signal tower.
+
+Day 166. Weather: low cloud.
+The tide table was wrong by 8 minutes, so Mara corrected it by hand and told Salma.
+Ngozi proposed painting the dry dock green. Mara proposed not painting it at all.
+
+Day 167. Weather: light rain from the west.
+The lamp at the signal tower failed at 20:17. Hana replaced it before the evening ferry.
+Idris proposed painting the ferry landing green. Salma proposed not painting it at all.
+
+Day 168. Weather: fog until noon.
+Wulan found 192 sacks of rope behind the signal tower. Ngozi remembers ordering only 7.
+
+Day 169. Weather: a short hailstorm after lunch.
+Wulan repaired the winch at the dry dock with copper wire and a good deal of patience.
+
+Day 170. Weather: a clear sky and a hard wind.
+Piet proposed painting the ferry landing green. Wulan proposed not painting it at all.
+A small boat asked for shelter at the ferry landing. Hana let it in and wrote down its name, which nobody could read.
+
+Day 171. Weather: a short hailstorm after lunch.
+Two visitors asked Tomas the way to the ferry landing. They came back an hour later from the customs shed.
+The tide table was wrong by 5 minutes, so Hana corrected it by hand and told Idris.
+A crate marked for the north pier was delivered to the old warehouse. Inside were 9 jars of lamp oil and a letter for Idris.
+
+Day 172. Weather: a clear sky and a hard wind.
+A small boat asked for shelter at the signal tower. Idris let it in and wrote down its name, which nobody could read.
+
+Day 173. Weather: no wind at all.
+Piet found 315 sacks of iron nails behind the ferry landing. Wulan remembers ordering only 2.
+The lamp at the north pier failed at 7:37. Idris replaced it before the evening ferry.
+Piet repaired the winch at the dry dock with iron nails and a good deal of patience.
+
+Day 174. Weather: light rain from the west.
+A small boat asked for shelter at the north pier. Mara let it in and wrote down its name, which nobody could read.
+
+Day 175. Weather: no wind at all.
+The lamp at the signal tower failed at 8:11. Wulan replaced it before the evening ferry.
+A crate marked for the customs shed was delivered to the north pier. Inside were 10 jars of paint and a letter for Wulan.
+Two visitors asked Hana the way to the ferry landing. They came back an hour later from the signal tower.
+
+Day 176. Weather: no wind at all.
+A small boat asked for shelter at the dry dock. Idris let it in and wrote down its name, which nobody could read.
+Idris found 55 sacks of copper wire behind the ferry landing. Ngozi remembers ordering only 11.
+Tomas found 107 sacks of lamp oil behind the customs shed. Ngozi remembers ordering only 2.
+
+Day 177. Weather: a clear sky and a hard wind.
+Piet repaired the winch at the old warehouse with coffee and a good deal of patience.
+
+Day 178. Weather: a clear sky and a hard wind.
+Ngozi proposed painting the signal tower green. Piet proposed not painting it at all.
+A small boat asked for shelter at the ferry landing. Tomas let it in and wrote down its name, which nobody could read.
+A small boat asked for shelter at the signal tower. Idris let it in and wrote down its name, which nobody could read.
+
+Day 179. Weather: no wind at all.
+The tide table was wrong by 7 minutes, so Hana corrected it by hand and told Ngozi.
+The lamp at the ferry landing failed at 20:11. Piet replaced it before the evening ferry.
+Two visitors asked Hana the way to the old warehouse. They came back an hour later from the north pier.
+
+Day 180. Weather: a clear sky and a hard wind.
+A small boat asked for shelter at the north pier. Hana let it in and wrote down its name, which nobody could read.
+Tomas repaired the winch at the ferry landing with window glass and a good deal of patience.
+
+Day 181. Weather: a clear sky and a hard wind.
+Tomas and Salma moved 79 crates of paint from the ferry landing to the old warehouse, and the count came out 8 short.
+Piet repaired the winch at the old warehouse with coffee and a good deal of patience.
+Salma repaired the winch at the north pier with lamp oil and a good deal of patience.
+
+Day 182. Weather: a short hailstorm after lunch.
+Tomas proposed painting the signal tower green. Wulan proposed not painting it at all.
+The lamp at the old warehouse failed at 7:10. Ngozi replaced it before the evening ferry.
+The tide table was wrong by 2 minutes, so Wulan corrected it by hand and told Salma.
+
+Day 183. Weather: low cloud.
+Wulan proposed painting the old warehouse green. Ngozi proposed not painting it at all.
+A small boat asked for shelter at the ferry landing. Ngozi let it in and wrote down its name, which nobody could read.
+
+Day 184. Weather: a clear sky and a hard wind.
+Idris proposed painting the signal tower green. Hana proposed not painting it at all.
+
+Day 185. Weather: heavy swell.
+The lamp at the signal tower failed at 6:30. Tomas replaced it before the evening ferry.
+
+Day 186. Weather: a short hailstorm after lunch.
+Ngozi repaired the winch at the signal tower with canvas and a good deal of patience.
+Ngozi repaired the winch at the customs shed with lamp oil and a good deal of patience.
+
+Day 187. Weather: fog until noon.
+Salma found 399 sacks of window glass behind the dry dock. Ngozi remembers ordering only 11.
+Piet found 380 sacks of copper wire behind the north pier. Salma remembers ordering only 9.
+The tide table was wrong by 10 minutes, so Piet corrected it by hand and told Idris.
+
+Day 188. Weather: no wind at all.
+A small boat asked for shelter at the north pier. Hana let it in and wrote down its name, which nobody could read.
+Mara proposed painting the signal tower green. Idris proposed not painting it at all.
+
+Day 189. Weather: low cloud.
+The lamp at the ferry landing failed at 13:19. Salma replaced it before the evening ferry.
+The tide table was wrong by 4 minutes, so Piet corrected it by hand and told Hana.
+Two visitors asked Ngozi the way to the customs shed. They came back an hour later from the old warehouse.
+
+Day 190. Weather: low cloud.
+Tomas and Piet moved 254 crates of window glass from the north pier to the signal tower, and the count came out 11 short.
+
+Day 191. Weather: no wind at all.
+A crate marked for the old warehouse was delivered to the dry dock. Inside were 2 jars of window glass and a letter for Wulan.
+
+Day 192. Weather: a clear sky and a hard wind.
+A small boat asked for shelter at the customs shed. Mara let it in and wrote down its name, which nobody could read.
+
+Day 193. Weather: low cloud.
+Two visitors asked Ngozi the way to the old warehouse. They came back an hour later from the customs shed.
+
+Day 194. Weather: no wind at all.
+A crate marked for the old warehouse was delivered to the dry dock. Inside were 3 jars of lamp oil and a letter for Mara.
+Hana proposed painting the north pier green. Salma proposed not painting it at all.
+A small boat asked for shelter at the north pier. Ngozi let it in and wrote down its name, which nobody could read.
+
+Day 195. Weather: no wind at all.
+Tomas repaired the winch at the signal tower with dried fish and a good deal of patience.
+
+Day 196. Weather: light rain from the west.
+Salma found 72 sacks of iron nails behind the north pier. Ngozi remembers ordering only 2.
+Hana found 383 sacks of lamp oil behind the dry dock. Wulan remembers ordering only 6.
+Hana proposed painting the north pier green. Ngozi proposed not painting it at all.
+
+Day 197. Weather: no wind at all.
+Two visitors asked Ngozi the way to the north pier. They came back an hour later from the customs shed.
+Tomas found 35 sacks of lamp oil behind the ferry landing. Ngozi remembers ordering only 2.
+
+Day 198. Weather: low cloud.
+A small boat asked for shelter at the customs shed. Piet let it in and wrote down its name, which nobody could read.
+Two visitors asked Wulan the way to the north pier. They came back an hour later from the signal tower.
+
+Day 199. Weather: a clear sky and a hard wind.
+Two visitors asked Hana the way to the signal tower. They came back an hour later from the north pier.
+Hana and Piet moved 177 crates of flour from the dry dock to the old warehouse, and the count came out 4 short.
+
+Day 200. Weather: a short hailstorm after lunch.
+Wulan found 253 sacks of canvas behind the dry dock. Mara remembers ordering only 9.
+Tomas proposed painting the dry dock green. Hana proposed not painting it at all.
+
+Day 201. Weather: a clear sky and a hard wind.
+A crate marked for the old warehouse was delivered to the signal tower. Inside were 4 jars of coffee and a letter for Idris.
+The lamp at the signal tower failed at 6:02. Idris replaced it before the evening ferry.
+Hana proposed painting the ferry landing green. Piet proposed not painting it at all.
+
+Day 202. Weather: low cloud.
+Mara repaired the winch at the customs shed with flour and a good deal of patience.
+
+Day 203. Weather: light rain from the west.
+Two visitors asked Wulan the way to the old warehouse. They came back an hour later from the north pier.
+Two visitors asked Ngozi the way to the ferry landing. They came back an hour later from the north pier.
+
+Day 204. Weather: a clear sky and a hard wind.
+Wulan and Salma moved 253 crates of lamp oil from the customs shed to the old warehouse, and the count came out 7 short.
+Two visitors asked Mara the way to the north pier. They came back an hour later from the old warehouse.
+
+Day 205. Weather: low cloud.
+Two visitors asked Wulan the way to the old warehouse. They came back an hour later from the dry dock.
+
+Day 206. Weather: no wind at all.
+The tide table was wrong by 3 minutes, so Tomas corrected it by hand and told Salma.
+A small boat asked for shelter at the dry dock. Piet let it in and wrote down its name, which nobody could read.
+
+Day 207. Weather: fog until noon.
+Ngozi and Wulan moved 476 crates of canvas from the customs shed to the signal tower, and the count came out 9 short.
+
+Day 208. Weather: heavy swell.
+The lamp at the north pier failed at 7:15. Idris replaced it before the evening ferry.
+Ngozi found 259 sacks of paint behind the signal tower. Idris remembers ordering only 7.
+The lamp at the signal tower failed at 17:37. Mara replaced it before the evening ferry.
+
+Day 209. Weather: fog until noon.
+Mara found 405 sacks of canvas behind the north pier. Salma remembers ordering only 7.
+
+Day 210. Weather: low cloud.
+Salma and Wulan moved 157 crates of dried fish from the old warehouse to the north pier, and the count came out 5 short.
+Salma found 352 sacks of rope behind the signal tower. Ngozi remembers ordering only 8.
+
+End of the logbook.
+
+In two sentences, say what kind of place this is.

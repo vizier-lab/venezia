@@ -1,0 +1,40 @@
+#version 460
+// Weights times many vectors, without matrix hardware.
+#include "common.glsl"
+#include "unpack.glsl"
+#define ROWS 64
+#define TOKENS 64
+#define DEPTH 64
+#include "tile.glsl"
+
+void main() {
+    uint first_row = gl_WorkGroupID.x * ROWS;
+    uint first_token = gl_WorkGroupID.y * TOKENS;
+    // Each thread calculates a square of 4 x 4 results.
+    uint row = gl_LocalInvocationIndex % 16 * 4;
+    uint token = gl_LocalInvocationIndex / 16 * 4;
+    mat4 sum = mat4(0);
+    for (uint col = 0; col < cols; col += DEPTH) {
+        load(first_row, first_token, col);
+        barrier();
+        mat4 piece = mat4(0);
+        for (uint i = 0; i < DEPTH / 4; i++) {
+            mat4 left, right;
+            [[unroll]] for (uint j = 0; j < 4; j++) {
+                left[j] = a[(row + j) * (DEPTH / 4) + i];
+                right[j] = b[(token + j) * (DEPTH / 4) + i];
+            }
+            // Column t of the product holds the results of token t.
+            piece += transpose(left) * right;
+        }
+        sum += piece;
+        barrier();
+    }
+    for (uint t = 0; t < 4; t++) {
+        for (uint r = 0; r < 4; r++) {
+            if (first_token + token + t < tokens && first_row + row + r < rows) {
+                y.v[(first_token + token + t) * rows + first_row + row + r] = sum[t][r];
+            }
+        }
+    }
+}
