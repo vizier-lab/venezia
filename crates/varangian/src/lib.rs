@@ -45,6 +45,7 @@
 
 mod backend;
 mod cancel;
+mod checkpoint;
 mod generation;
 mod model;
 mod sampling;
@@ -53,8 +54,9 @@ mod text;
 
 pub use backend::Backend;
 pub use cancel::CancelToken;
+pub use checkpoint::Checkpoint;
 pub use generation::{GenerateOptions, Generation, StopReason};
-pub use model::{LoadOptions, Model, ModelFile, Prompt, RenderOptions};
+pub use model::{LoadOptions, Model, ModelFile, Prompt, RenderOptions, TensorPlacement};
 pub use sampling::Sampling;
 pub use session::{Session, SessionOptions};
 pub use text::template::{Message, Role};

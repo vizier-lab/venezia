@@ -19,6 +19,7 @@ varangian-vulkan = { path = "crates/varangian-vulkan", version = "0.1.0" }
 testkit = { path = "testkit" }
 
 ash = { version = "0.38", default-features = false, features = ["loaded", "std"] }
+ctrlc = "3"
 bytemuck = "1"
 half = { version = "2", features = ["bytemuck"] }
 minijinja = { version = "3", default-features = false, features = ["adjacent_loop_items", "builtins", "fuel", "json", "macros", "std_collections"] }

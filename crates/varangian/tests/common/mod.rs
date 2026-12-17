@@ -1,4 +1,8 @@
 //! Tests of the public interface that every backend must pass.
+#![allow(dead_code, reason = "each test program uses some of these")]
+
+pub mod checkpoint;
+pub mod memory;
 
 use testkit::tiny::{self, Tiny};
 use varangian::*;

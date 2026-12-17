@@ -77,12 +77,27 @@ pub struct Model {
 }
 
 pub struct Shared {
+    /// Tells checkpoints of this model from others.
+    pub identity: Arc<()>,
+    placement: Vec<TensorPlacement>,
     pub backend: Backend,
     pub graph: Arc<Graph>,
     pub weights: Arc<dyn WeightStore>,
     pub limits: Limits,
     pub tokenizer: Tokenizer,
     template: ChatTemplate,
+}
+
+/// Where one tensor of a loaded model is.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct TensorPlacement {
+    /// Its name in the model file.
+    pub name: String,
+    /// Its size.
+    pub bytes: u64,
+    /// The name of the device that holds it.
+    pub device: String,
 }
 
 /// Settings for [`Model::render`].
@@ -146,6 +161,15 @@ impl Model {
                 })?;
             places.push((WeightId(i), tensor.clone()));
         }
+        let device = backend.name();
+        let placement = places
+            .iter()
+            .map(|(_, t)| TensorPlacement {
+                name: t.name.clone(),
+                bytes: t.bytes,
+                device: device.clone(),
+            })
+            .collect();
         // In file order, so that the disk is read from start to end.
         places.sort_by_key(|(_, t)| t.offset);
         for (id, tensor) in places {
@@ -160,6 +184,8 @@ impl Model {
         tracing::info!("the model is loaded");
         Ok(Self {
             shared: Arc::new(Shared {
+                identity: Arc::new(()),
+                placement,
                 backend: backend.clone(),
                 graph,
                 weights,
@@ -169,6 +195,12 @@ impl Model {
             }),
             first: Mutex::new(Some(first)),
         })
+    }
+
+    /// Where each tensor of the model is. All of them are on one
+    /// device. The library never moves some elsewhere on its own.
+    pub fn placement(&self) -> &[TensorPlacement] {
+        &self.shared.placement
     }
 
     /// Splits text into tokens. Markers such as `<|im_end|>` in the text become

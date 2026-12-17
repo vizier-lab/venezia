@@ -152,10 +152,10 @@
 
 **Independent Test**: `cargo xtask compare checkpoint` passes, and the chat example shows the time to reply with and without checkpoints
 
-- [ ] T062 [US3] Write checkpoint tests in `crates/varangian/tests/checkpoint.rs`: identical scores to a full reread on the CPU, two branches from one checkpoint, restoring into another session, outliving its session, continuing after a cancelled reply, and refusal for another model, backend or too small a context
-- [ ] T063 [US3] Implement `Checkpoint`, `Session::checkpoint` and `Session::restore` in `crates/varangian/src/checkpoint.rs` as an independent copy in RAM with its identity and last scores (R7). Copy only the used part of the attention cache. A refused restore must leave the session unchanged
+- [X] T062 [US3] Write checkpoint tests in `crates/varangian/tests/checkpoint.rs`: identical scores to a full reread on the CPU, two branches from one checkpoint, restoring into another session, outliving its session, continuing after a cancelled reply, and refusal for another model, backend or too small a context
+- [X] T063 [US3] Implement `Checkpoint`, `Session::checkpoint` and `Session::restore` in `crates/varangian/src/checkpoint.rs` as an independent copy in RAM with its identity and last scores (R7). Copy only the used part of the attention cache. A refused restore must leave the session unchanged
 - [ ] T064 [US3] Make state copies to and from the GPU fast enough for the 1-second target in `crates/varangian-vulkan/src/memory.rs`, and run the checkpoint tests on Vulkan (ignored without a GPU)
-- [ ] T065 [US3] Save a checkpoint after each user message in `crates/varangian/examples/chat.rs`, add `--no-checkpoints`, and show how long each reply took to start
+- [X] T065 [US3] Save a checkpoint after each user message in `crates/varangian/examples/chat.rs`, add `--no-checkpoints`, and show how long each reply took to start
 - [ ] T066 [US3] (test machine) Add `compare checkpoint` to `xtask/src/compare.rs` and run it on the 9B. Measure the time to reply after a 10,000-token prompt with 500 new tokens, and record both in `docs/reports/001-checkpoints.md`
 
 **Checkpoint**: the main expected advantage for Vizier is measured
@@ -170,9 +170,9 @@
 
 - [ ] T067 [US4] Write refusal tests in `crates/varangian/tests/memory.rs` for both backends: the error states the need and what is available, nothing is uploaded, a second session that does not fit is refused, and dropping models, sessions and checkpoints releases their memory
 - [ ] T068 [US4] Apply the caller's limit and the free budget from `VK_EXT_memory_budget` before allocating in `crates/varangian-vulkan/src/memory.rs`. Never fall back to system memory
-- [ ] T069 [P] [US4] Implement `Model::placement` in `crates/varangian/src/model.rs`
+- [X] T069 [P] [US4] Implement `Model::placement` in `crates/varangian/src/model.rs`
 - [ ] T070 [US4] (test machine) Measure the driver overhead and set the stated allowance in `crates/varangian-vulkan/src/memory.rs`
-- [ ] T071 [US4] Add `--memory-limit-mib` to `crates/varangian/examples/chat.rs`, and print the estimate and the real use
+- [X] T071 [US4] Add `--memory-limit-mib` to `crates/varangian/examples/chat.rs`, and print the estimate and the real use
 - [ ] T072 [US4] (test machine) Run the checks in section 6 of `quickstart.md`, and record estimate, real use and room left on an 8 GB card in `docs/reports/001-memory.md`
 
 **Checkpoint**: all stories work
