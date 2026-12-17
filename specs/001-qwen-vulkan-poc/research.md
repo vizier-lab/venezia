@@ -120,7 +120,7 @@ Reports also show how often the top-scoring token agrees. That is information, n
 | Matrix hardware | `VK_KHR_cooperative_matrix`, using a size the driver reports. A shared-memory version is the fallback |
 | Two multiply paths | Matrix × matrix for reading prompts, matrix × vector for generation |
 | Compressed weights | Unpacked inside the shader. They are uploaded as stored in the file |
-| Number formats | F16 for matrix work and the attention cache, F32 for linear attention state, normalization and final scores |
+| Number formats | F16 for the attention cache, F32 for everything else. Matrix hardware only takes F16, so each number is split into its F16 value and the rest. With plain F16, the 9B was outside the limit of R4 at a few positions ([report](../../docs/reports/001-correctness.md)) |
 | Prompt batches | Up to 512 tokens |
 | Submission | One per generated token. Commands are recorded once and reused, with positions and counts read from a small buffer |
 | Choosing the token | On the CPU. The scores are about 1 MB per token. Move it to the GPU only if profiling shows a need |

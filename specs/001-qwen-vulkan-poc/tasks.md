@@ -140,7 +140,7 @@
 - [X] T058 [US2] (test machine) Run `compare gpu` on the 2B and then the 9B, and add the results to `docs/reports/001-correctness.md`
 - [X] T059 [P] [US2] Add per-operation GPU timings, off by default, in `crates/varangian-vulkan/src/profile.rs`
 - [X] T060 [P] [US2] Implement `cargo xtask bench` in `xtask/src/bench.rs`: five runs of each case in R11, with median and spread, saved as the speed record in `contracts/measurements.md`
-- [ ] T061 [US2] (test machine) Measure and profile the 9B, then fix only large, clear losses in `crates/varangian-vulkan/`, one change at a time. Keep a change only if it measurably helps and `compare gpu` still passes. Record before and after, and where the time goes, in `docs/reports/001-speed.md`
+- [X] T061 [US2] (test machine) Measure and profile the 9B, then fix only large, clear losses in `crates/varangian-vulkan/`, one change at a time. Keep a change only if it measurably helps and `compare gpu` still passes. Record before and after, and where the time goes, in `docs/reports/001-speed.md`
 
 **Checkpoint**: the 9B chats on the GPU with the reference's results. Fine tuning waits for the comparison spec
 
@@ -173,7 +173,7 @@
 - [X] T069 [P] [US4] Implement `Model::placement` in `crates/varangian/src/model.rs`
 - [X] T070 [US4] (test machine) Measure the driver overhead and set the stated allowance in `crates/varangian-vulkan/src/memory.rs`
 - [X] T071 [US4] Add `--memory-limit-mib` to `crates/varangian/examples/chat.rs`, and print the estimate and the real use
-- [ ] T072 [US4] (test machine) Run the checks in section 6 of `quickstart.md`, and record estimate, real use and room left on an 8 GB card in `docs/reports/001-memory.md`
+- [X] T072 [US4] (test machine) Run the checks in section 6 of `quickstart.md`, and record estimate, real use and room left on an 8 GB card in `docs/reports/001-memory.md`
 
 **Checkpoint**: all stories work
 
@@ -181,9 +181,9 @@
 
 ## Phase 7: Report and finish
 
-- [ ] T073 [P] Write doc comments with compiling examples for every public item in `crates/varangian/src/lib.rs` and the files it exports, including the note about accent marks, and turn on the `missing_docs` lint
-- [ ] T074 [P] Write `README.md`: what it is, its PoC status, how to use it from source, and what has not been tested or proven
-- [ ] T075 Check the host rules in `crates/`: no network, environment, global state, `println!`, `unwrap` or `expect` outside tests, no prompt text in logs, and a `// SAFETY:` comment on every `unsafe` block. Fix what is found
+- [X] T073 [P] Write doc comments with compiling examples for every public item in `crates/varangian/src/lib.rs` and the files it exports, including the note about accent marks, and turn on the `missing_docs` lint
+- [X] T074 [P] Write `README.md`: what it is, its PoC status, how to use it from source, and what has not been tested or proven
+- [X] T075 Check the host rules in `crates/`: no network, environment, global state, `println!`, `unwrap` or `expect` outside tests, no prompt text in logs, and a `// SAFETY:` comment on every `unsafe` block. Fix what is found
 - [ ] T076 (test machine) Follow `specs/001-qwen-vulkan-poc/quickstart.md` from the start on a clean checkout of the final commit. Fix any step that does not work as written, and save the speed records in `docs/reports/data/`
 - [ ] T077 (test machine) Repeat the speed run from the written commands alone, and record in `docs/reports/001-poc.md` whether the speeds are within 10%
 - [ ] T078 Write `docs/reports/001-poc.md` with the seven parts listed in `contracts/measurements.md`. It must not claim that the results are proven correct or fast

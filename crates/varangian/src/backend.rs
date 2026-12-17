@@ -20,6 +20,17 @@ impl Backend {
     /// Runs on a GPU through Vulkan 1.3. Fails with
     /// [`Error::Unsupported`](crate::Error::Unsupported) if there is no
     /// suitable GPU or no Vulkan on this system.
+    ///
+    /// ```no_run
+    /// use varangian::{Backend, CpuOptions, VulkanOptions};
+    ///
+    /// // At most 8 GiB of the first suitable GPU, or else the CPU.
+    /// let options = VulkanOptions { device: None, memory_limit: Some(8 << 30) };
+    /// let backend = Backend::vulkan(options)
+    ///     .or_else(|_| Backend::cpu(CpuOptions::default()))?;
+    /// println!("{}: {} bytes free", backend.name(), backend.memory()?.available);
+    /// # Ok::<(), varangian::Error>(())
+    /// ```
     #[cfg(feature = "vulkan")]
     pub fn vulkan(options: varangian_vulkan::VulkanOptions) -> Result<Self> {
         Ok(Self(Arc::new(varangian_vulkan::VulkanBackend::new(options)?)))

@@ -6,24 +6,29 @@ Internal to the workspace, in `varangian-core`. It exists so that a backend can 
 
 ```rust
 trait Backend: Send + Sync {
-    fn capabilities(&self) -> &Capabilities;
+    fn name(&self) -> String;
+    fn capabilities(&self) -> &Capabilities;   // types, operations, batch size
     fn memory(&self) -> Result<MemoryInfo>;
-    fn measure(&self, request: &AllocationRequest) -> Result<MemoryEstimate>;
-    fn allocate(&self, request: &AllocationRequest) -> Result<Box<dyn Storage>>;
-    fn prepare(&self, graph: &Graph, storage: &dyn Storage) -> Result<Box<dyn Plan>>;
+    fn measure(&self, graph: &Graph, limits: &Limits) -> Result<MemoryEstimate>;
+    fn allocate_weights(&self, graph: &Graph) -> Result<Box<dyn WeightStore>>;
+    fn prepare(&self, graph: Arc<Graph>, weights: Arc<dyn WeightStore>, limits: Limits)
+        -> Result<Box<dyn Plan>>;
 }
 
-trait Storage: Send {
-    fn read(&self, tensor: TensorId, range: Range<u64>, out: &mut [u8]) -> Result<()>;
-    fn write(&mut self, tensor: TensorId, range: Range<u64>, data: &[u8]) -> Result<()>;
+trait WeightStore: Any + Send + Sync {
+    fn write(&mut self, weight: WeightId, offset: u64, data: &[u8]) -> Result<()>;
+    fn finish(&mut self) -> Result<()>;
 }
 
 trait Plan: Send {
     fn run(&mut self, input: &StepInput) -> Result<()>;
+    fn scores(&self) -> &[f32];
+    fn read_state(&mut self, state: StateId, out: &mut [u8]) -> Result<()>;
+    fn write_state(&mut self, state: StateId, data: &[u8]) -> Result<()>;
 }
 ```
 
-A model family turns its settings into a `Graph` once. `prepare` turns that into something the backend can run repeatedly. `run` receives only what changes: the tokens, the position and whether scores are needed.
+A model family turns its settings into a `Graph` once. The weights are shared by all sessions. Each session has its own `Plan`, which owns the session's states. `run` receives only what changes: the tokens, the position and how many rows of scores are needed.
 
 Names and ownership details may change during implementation. The rules below may not.
 
@@ -43,7 +48,7 @@ Only what Qwen3.5 needs. Each is defined by its result, not by how to compute it
 | `Attention` | Causal attention that adds to and reads the cache |
 | `CausalConv` | Per-channel convolution that reads and updates its saved inputs |
 | `GatedDelta` | The linear attention update in [research R3](../research.md#r3-model-calculations) |
-| `View` | Reshape or slice without copying |
+| `Slice` | A part of every group of numbers |
 | `SelectRows` | Keeps only the positions whose scores are needed |
 
 ## Rules

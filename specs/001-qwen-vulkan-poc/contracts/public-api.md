@@ -12,7 +12,7 @@ let backend = Backend::vulkan(VulkanOptions {
 })?;                                // or Backend::cpu(CpuOptions { threads, memory_limit })?
 
 let need: MemoryEstimate = file.estimate(&backend, context_length)?;
-let model = Model::load(file, &backend, LoadOptions { context_length, cancel })?;
+let model = Model::load(file, &backend, LoadOptions::new(context_length))?;  // also takes a CancelToken
 let placement: &[TensorPlacement] = model.placement();
 
 // Text

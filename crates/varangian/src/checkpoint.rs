@@ -36,6 +36,27 @@ impl Session {
     /// Copies everything read so far, so that it does not have to be read
     /// again. [`Prompt::stable_len`](crate::Prompt::stable_len) says where this
     /// is useful.
+    ///
+    /// ```no_run
+    /// # use varangian::*;
+    /// # fn example(model: &Model, session: &mut Session) -> Result<()> {
+    /// # let cancel = CancelToken::new();
+    /// let mut messages = vec![Message::new(Role::User, "A long text, and a question.")];
+    /// let prompt = model.render(&messages, RenderOptions { thinking: false })?;
+    /// let (stable, rest) = prompt.tokens().split_at(prompt.stable_len());
+    /// session.read(stable, &cancel)?;
+    /// let saved = session.checkpoint()?;
+    /// session.read(rest, &cancel)?;
+    /// // Write the reply. For the next question, only new tokens are read.
+    /// messages.push(Message::new(Role::Assistant, "The reply."));
+    /// messages.push(Message::new(Role::User, "Another question."));
+    /// let next = model.render(&messages, RenderOptions { thinking: false })?;
+    /// assert!(next.tokens().starts_with(stable));
+    /// session.restore(&saved)?;
+    /// session.read(&next.tokens()[saved.position()..], &cancel)?;
+    /// # Ok(())
+    /// # }
+    /// ```
     pub fn checkpoint(&mut self) -> Result<Checkpoint> {
         let scores = self.scores()?.to_vec();
         let graph = Arc::clone(&self.shared.graph);

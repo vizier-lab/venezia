@@ -65,13 +65,19 @@ cargo xtask compare checkpoint
 
 Then run the chat example on the 9B with a 10,000-token prompt file, and send a second message.
 
-**Expected**: the comparison passes, and the second reply starts in under 1 second.
+**Expected**: the comparison passes, its last line starts in under 1 second, and the second reply starts far sooner than the first.
 
 ## 6. Memory (SC-006, SC-007)
 
+```powershell
+cargo xtask memory
+```
+
+**Expected**: real use is at or below every estimate, and the estimates are at most 10% too high.
+
 Run the chat example on the 9B with `--context 16384 --memory-limit-mib 8192`.
 
-**Expected**: it loads and replies. Real use is at or below the estimate, and the estimate is at most 10% too high.
+**Expected**: it loads and replies.
 
 Run it again with `--memory-limit-mib 4096`.
 

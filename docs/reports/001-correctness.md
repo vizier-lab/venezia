@@ -29,9 +29,11 @@ The question was "What is the capital of France? Answer in one short sentence." 
 |---|---|---|
 | 2B, 13 prompts, every position | 0.00013 | 100% |
 | 2B, prompt of 13,549 tokens, last 64 positions | 0.00010 | 100% |
-| 2B, 4,096 positions of a long text, against the GPU's vector shader | 0.00017 | 100% |
-| 9B, 13 prompts, every position | 0.00020 | 100% |
-| 9B, 4,096 positions of a long text, against the GPU's vector shader | 0.00133 | 100% |
+| 2B, 4,096 positions of a long text, against the GPU's vector shader | 0.00013 | 100% |
+| 9B, 13 prompts, every position | 0.00021 | 100% |
+| 9B, 4,096 positions of a long text, against the GPU's vector shader | 0.00211 | 100% |
+
+Each prompt is read twice: in one piece, and with its last tokens one by one, as when writing a reply. The table has the worse of the two.
 
 The last row of each model uses the GPU's vector shader as the expected answer, because the CPU would need hours. That shader calculates in 32 bits and was within 0.0002 of the CPU where both were run.
 
@@ -45,6 +47,10 @@ The first run on the 9B **failed**: error 0.031 at one position of the `chat-emo
 - **Result**: the worst error fell from 0.18 to 0.0011 in that test. The limit was not changed.
 
 The check over 4,096 positions was added because of this. The short prompts found the problem at one position only.
+
+## A second find
+
+Later, a faster attention shader gave results that were not numbers, for prompts whose length is no multiple of 64. `compare gpu` refused them. The shared backend tests had missed it, because their batch sizes hid it. They now use sizes that show it.
 
 ## Not checked
 

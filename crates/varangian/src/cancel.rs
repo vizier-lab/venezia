@@ -7,6 +7,13 @@ use varangian_core::{Error, Result};
 
 /// Stops loading, reading or generating. Copies share one state, and it cannot
 /// be reset: use a new token for the next piece of work.
+///
+/// ```
+/// let cancel = varangian::CancelToken::new();
+/// let copy = cancel.clone();
+/// std::thread::spawn(move || copy.cancel()).join().unwrap();
+/// assert!(cancel.is_cancelled());
+/// ```
 #[derive(Clone, Debug, Default)]
 pub struct CancelToken(Arc<AtomicBool>);
 

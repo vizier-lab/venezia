@@ -81,7 +81,7 @@ An independent copy in system RAM.
 | position | Tokens covered |
 | state | Copy of the session's state up to that position |
 | last scores | Scores after the last token, so generation can start without new text |
-| identity | Model, backend and state layout it came from |
+| identity | The loaded model it came from. Loading the same file again gives another one |
 
 **Rules**: it never changes. It can be restored any number of times, into any session with the same identity and enough context. Otherwise restoring fails and the session stays as it was. It can outlive the session it came from.
 

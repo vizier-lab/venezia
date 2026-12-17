@@ -35,6 +35,22 @@ impl ModelFile {
 
     /// The memory that the model and one session will need. Loading will not
     /// use more.
+    ///
+    /// ```no_run
+    /// # use varangian::*;
+    /// # fn example(backend: &Backend) -> Result<()> {
+    /// let file = ModelFile::open("model.gguf")?;
+    /// // The longest of these contexts that fits.
+    /// let free = backend.memory()?.available;
+    /// for context in [32_768, 16_384, 8_192] {
+    ///     if file.estimate(backend, context)?.total() <= free {
+    ///         let model = Model::load(file, backend, LoadOptions::new(context))?;
+    ///         break;
+    ///     }
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
     pub fn estimate(&self, backend: &Backend, context_length: usize) -> Result<MemoryEstimate> {
         backend.0.measure(&self.graph, &self.limits(backend, context_length)?)
     }
