@@ -619,8 +619,8 @@ impl Run<'_> {
             && cols.is_multiple_of(MATRIX_COLUMNS);
         let (shader, constants, push, groups) = if matrix {
             let push = Push::new(&addresses, &[cols as u32, rows as u32, tokens as u32]);
-            let tile = if self.matrix().is_some() { 128 } else { 64 };
-            let groups = [rows.div_ceil(tile) as u32, tokens.div_ceil(tile) as u32];
+            let across = if self.matrix().is_some() { 128 } else { 64 };
+            let groups = [rows.div_ceil(64) as u32, tokens.div_ceil(across) as u32];
             match self.matrix() {
                 Some(s) => {
                     let constants = vec![s.m, s.n, s.k, 256 / self.plan.gpu.subgroup_size];

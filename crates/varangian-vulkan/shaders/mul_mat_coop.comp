@@ -7,7 +7,7 @@
 #include "common.glsl"
 #include "unpack.glsl"
 #define SPLIT
-#define ROWS 128
+#define ROWS 64
 #define TOKENS 128
 #define DEPTH 32
 #include "tile.glsl"
