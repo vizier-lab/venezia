@@ -9,7 +9,7 @@ let file = ModelFile::open(path)?;
 let backend = Backend::vulkan(VulkanOptions {
     device: None,                   // None: the first suitable discrete GPU
     memory_limit: Some(8 << 30),    // bytes. None: only free memory counts
-})?;                                // or Backend::cpu(CpuOptions { threads })?
+})?;                                // or Backend::cpu(CpuOptions { threads, memory_limit })?
 
 let need: MemoryEstimate = file.estimate(&backend, context_length)?;
 let model = Model::load(file, &backend, LoadOptions { context_length, cancel })?;
@@ -44,9 +44,9 @@ let scores: &[f32] = session.scores()?;     // after the last token read
 |---|---|---|
 | Opening | A bad file gives an error. It never causes a panic or an allocation from an unchecked size | FR-007, FR-008 |
 | Estimate | Real use is never above it | FR-018 |
-| Loading | If it does not fit, `OutOfMemory` is returned before any weights are uploaded | FR-019 |
+| Loading | If it does not fit in the limit or the free memory, `OutOfMemory` is returned before any weights are loaded. Vulkan checks GPU memory, and the CPU backend checks system RAM | FR-019 |
 | Sessions | The first session's memory is part of loading. Creating another one can return `OutOfMemory`. Its context length cannot exceed the one the model was loaded with | FR-019 |
-| Text | Tokens and formatted conversations match the baseline's. Message content that contains a control token is refused | FR-009 |
+| Text | Tokens match the model's published tokenizer, and formatted conversations match the baseline's. Accent marks may be merged with their letters first, so the model may write back a different byte form. Message content that contains a control token is refused | FR-009 |
 | Reading | An empty prompt, or one that does not fit the context, is an error, and nothing is processed | Edge cases |
 | Generating | Text arrives in order and never contains half a character | FR-010 |
 | Repeatability | Same machine, setup, input and seed: same tokens | FR-011 |
@@ -77,7 +77,7 @@ One `Error` type for the library. Callers can tell these apart:
 |---|---|
 | `Io` | The underlying error |
 | `InvalidFile` | What is wrong and where |
-| `Unsupported` | The model family, type, operation or device feature |
+| `Unsupported` | The model family, tokenizer type, tensor type, operation or device feature |
 | `OutOfMemory` | Needed and available bytes |
 | `ContextFull` | Requested and available tokens |
 | `CheckpointMismatch` | What differs |

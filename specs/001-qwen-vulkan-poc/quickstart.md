@@ -23,7 +23,7 @@ cargo clippy --workspace --all-targets
 cargo test --workspace
 ```
 
-**Expected**: all pass. Tests that need a GPU or a real model are listed as ignored, with the reason. The rest cover damaged files, T0, checkpoints and cancelling on the CPU.
+**Expected**: all pass. Tests that need a GPU or a real model are listed as ignored, with the reason. The rest cover damaged files, T0, checkpoints, cancelling and refusing a model that does not fit in RAM.
 
 ## 2. Get the baseline and models
 
@@ -46,6 +46,10 @@ cargo xtask baseline speed
 ## 3. Correctness (SC-001, SC-002)
 
 ```powershell
+cargo xtask compare tokens
+```
+
+```powershell
 cargo xtask compare T1
 ```
 
@@ -53,7 +57,7 @@ cargo xtask compare T1
 cargo xtask compare T2
 ```
 
-**Expected**: token ids and formatted conversations are identical, and the worst position is within the limit. Run on the 2B first, then the 9B.
+**Expected**: tokens are identical to Qwen's tokenizer. Differences from the baseline appear only in texts with separate accent marks. Formatted conversations are identical to the baseline's, and the worst score position is within the limit. Run on the 2B first, then the 9B.
 
 ## 4. Speed (SC-003, SC-004)
 
@@ -83,7 +87,7 @@ Run the chat example on the 9B with `--context 16384 --memory-limit-mib 8192`.
 
 Run it again with `--memory-limit-mib 4096`.
 
-**Expected**: it refuses before loading any weights, and states the memory needed and available.
+**Expected**: it refuses before loading any weights, and states the memory needed and available. Adding `--backend cpu` gives the same refusal for RAM.
 
 ## 7. The decision (SC-010)
 

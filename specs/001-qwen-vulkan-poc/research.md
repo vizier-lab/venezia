@@ -10,7 +10,7 @@ Facts marked *read* come from the named source. Facts marked *measured* were obs
 2. **The 2B does not test everything the 9B needs.** It reuses the input embedding as its output layer, and its linear attention has equal key and value head counts. The 9B does neither (R2).
 3. **llama.cpp's CPU path is not exact for compressed weights.** It also compresses intermediate values, so the correctness tolerance has to allow for that (R4).
 4. **Qwen's template changes the prompt after a reply, even with thinking off.** The safe place for a checkpoint is the end of the last user message (R7).
-5. **llama.cpp and Qwen's own tokenizer treat some accented text differently.** We follow llama.cpp, as the spec requires (R6).
+5. **llama.cpp and Qwen's own tokenizer treat some accented text differently.** We follow Qwen's, because it is the tokenizer published with the model (R6).
 
 ## R1. Baseline version
 
@@ -20,7 +20,7 @@ Facts marked *read* come from the named source. Facts marked *measured* were obs
 |---|---|
 | `llama-b13368-bin-win-vulkan-x64.zip` | `77549767d85ad0fa04d8c5823394baad7b24ee032e2f444b065c65d51e125a07` |
 
-**Rationale**: it is the newest versioned release rather than a nightly build (*read*, GitHub releases). The official zip is what anyone else would get. The release tools do not cover what we need for scores: `llama-debug --save-logits` writes final scores only, and `llama-perplexity` stores them in reduced precision. A small program using the public `llama.h` can save full scores for every position.
+**Rationale**: it is the newest versioned release rather than a nightly build (*read*, GitHub releases). The official zip is what anyone else would get. The release tools do not cover what we need for scores: `llama-debug --save-logits` writes final scores only, and `llama-perplexity` stores them in reduced precision. A small program using the public `llama.h` can save full scores for every position. It takes token ids rather than text, so both engines always read the same tokens.
 
 **Alternatives considered**: the latest nightly (no benefit, harder to refer to); reading scores through `llama-server` (top-N probabilities, not raw scores).
 
@@ -49,7 +49,26 @@ The layout was *read* from the two file headers, and the sizes and checksums fro
 
 ## R3. Model calculations
 
-**Decision**: follow llama.cpp's `src/models/qwen35.cpp`, `delta-net-base.cpp` and the CPU operation in `ggml-cpu/ops.cpp`. They were read on 2026-12-17 and are identical in the pinned build. llama.cpp is MIT. Any adapted code credits it beside the code.
+**Decision**: calculate what the official Qwen3.5 code in Hugging Face Transformers calculates, using the weight layout that llama.cpp's converter writes. The two were compared on 2026-12-17 and their text calculations match. If they ever differ, the official code decides and the difference is recorded.
+
+| Source | Used for | Files | Version | Licence |
+|---|---|---|---|---|
+| Transformers | What to calculate | `models/qwen3_5/modeling_qwen3_5.py` | Commit `6829bfa6a398c5c0cfab26a4f652586c2a2641c2` | Apache-2.0 |
+| llama.cpp | How the file stores the weights, and a second description of the calculations | `conversion/qwen.py`, `src/models/qwen35.cpp`, `src/models/delta-net-base.cpp`, `ggml/src/ggml-cpu/ops.cpp` | The pinned build (R1) | MIT |
+
+The comparison was made by reading the code (*read*), not by running the official version. We write our own code. Any adapted code credits its source beside it and keeps the licence notice.
+
+**Rationale**: a GGUF file holds weights and settings, but not the calculations. The official code is the authority on those, as with the tokenizer (R6). It is not enough alone, because the converter changes some weights:
+
+| Weight | Official model | GGUF file | If missed |
+|---|---|---|---|
+| Linear attention decay (`A_log`, stored as `ssm_a`) | Logarithm of a positive value | `-exp(A_log)`, ready to use | Wrong decay |
+| Normalization weights, except the one inside linear attention | Stored without the 1 that the code adds | 1 already added | 1 added twice |
+| Linear attention value heads, in every weight that has them | Grouped by key head: heads 0 and 1 use key head 0 | Reordered: heads 0 and 16 use key head 0 | Values paired with the wrong keys |
+
+The reordering happens only when the head counts differ, so it affects the 9B and not the 2B. The tiny test model uses the same head layout as the 9B, so it covers this (R2).
+
+**Alternatives considered**: llama.cpp alone (a mistake in it would be copied, and the score comparison could not show it); the official code alone (wrong results with GGUF weights).
 
 Every layer is: normalize, attention, add, normalize, feed-forward, add. Every fourth layer uses full attention and the others use gated linear attention. A final normalization and the output layer follow.
 
@@ -69,7 +88,7 @@ out[j]   = dot(M[j], q) / sqrt(128)
 result   = project_out(rms_norm(out) * silu(project_gate(x)))
 ```
 
-Value head `i` uses key head `i mod key_heads`. `ssm_a` is already stored as a negative number.
+With the GGUF layout, value head `i` uses key head `i mod key_heads`, and `ssm_a` is already negative.
 
 **Useful property**: each row of `M` is updated without reading the other rows. One head's state is 64 KiB, but this GPU offers only 48 KiB of shared memory per workgroup (*measured*). A shader can still process a few rows per workgroup, in parallel across rows and heads.
 
@@ -128,14 +147,40 @@ Reports also show how often the top-scoring token agrees. That is information, n
 
 **Decision**: `tokenizers` 0.23.2 without default features, with `fancy-regex`, built from the vocabulary and merges in the model file. `minijinja` 3 with the Python-style string methods from `minijinja-contrib`, which the template needs (`startswith`, `split`, `lstrip`).
 
-- **Split pattern**: the `qwen35` pattern from llama.cpp.
-- **No Unicode normalization**: Qwen's `tokenizer.json` applies NFC normalization, but llama.cpp has no such step for this model (*read* in both). Results differ only for text with separate accent marks. The spec requires a match with llama.cpp, so we match it, include such text in the fixtures and mention it in the report.
+**The model's published tokenizer is the authority.** For Qwen3.5 that is `tokenizer.json`, which is the same file for the 2B and the 9B:
+
+| | |
+|---|---|
+| Source | `Qwen/Qwen3.5-9B`, revision `c202236235762e1c871ad0ccb60c8ee5ba337b9a` |
+| SHA-256 | `5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42` |
+
+**Where the parts come from**:
+
+| Part | Source |
+|---|---|
+| Vocabulary, merges, special tokens, chat template | The model file |
+| The steps around them: cleaning up, splitting, byte handling | A recipe in our code, chosen by `tokenizer.ggml.model` and `tokenizer.ggml.pre` |
+
+The recipe has to be in our code because these GGUF files name the tokenizer but do not describe its steps. It belongs to the tokenizer type, not to the model family or size.
+
+**The `qwen35` recipe**: NFC normalization, then the split pattern from `tokenizer.json`, then byte-level BPE. No start token is added.
+
+- **Same vocabulary**: all 248,070 tokens in `tokenizer.json` have the same ids in both model files, and the merges are identical (*measured*). The files add 7 audio control tokens and 243 unused placeholders.
+- **Difference from llama.cpp**: llama.cpp has no NFC step for this model (*read*). It affects only text that NFC changes, such as "e" followed by a separate accent mark. Such cases are listed as known differences. A comment in llama.cpp's code plans to apply this step more widely, based on a flag in the model file. Our two files do not have that flag.
+- **Side effect**: the model sees the merged form, so it may write back a name that is not byte-for-byte what the caller gave. The public documentation says so.
+- **One recipe, no plugin system**: the PoC has one recipe in one module. An unknown tokenizer name is refused. A shared structure is added when a second recipe needs it.
+- **Why not one global set of steps**: Gemma 4 replaces spaces with `▁`, does no NFC, barely splits the text, uses special tokens for unknown bytes and needs a start token (*read*, its `tokenizer.json` and GGUF header). Qwen's steps would give it wrong tokens.
+
+**How it is checked**: expected tokens come from loading `tokenizer.json` itself. Because that uses the same library as our recipe, the results are also compared with llama.cpp as an independent check. Every difference must be explained by the NFC step.
+
+**Other choices**:
+
 - **Control tokens in messages**: the template produces one string, so a literal `<|im_end|>` typed by a user would look like a real marker. Message content that contains a control token is refused with an error.
-- **Thinking**: the template treats an unset `enable_thinking` as off. The caller always passes it explicitly, and so do the baseline runs.
+- **Thinking**: the template in both model files treats an unset `enable_thinking` as off, while Qwen's own 9B template treats it as on (*read*). The caller always passes it explicitly, and so do the baseline runs, so this difference has no effect.
 
 **Rationale**: version 1.0.0 of `tokenizers` came out two days ago, and its documentation describes loading from `tokenizer.json`, which a GGUF file does not contain. The 0.23 builder takes the vocabulary directly. The choice stays inside one module.
 
-**Alternatives considered**: `tokenizers` 1.0 (revisit once settled); writing our own tokenizer (against "borrow solved problems").
+**Alternatives considered**: matching llama.cpp's tokens exactly, as the PoC issue says (it skips a step the model's publisher specifies, and score checks do not need it, because both engines are given the same token ids); `tokenizers` 1.0 (revisit once settled); writing our own tokenizer (against "borrow solved problems").
 
 ## R7. Checkpoints
 
@@ -176,7 +221,14 @@ This leaves about 1.7 GiB under the limit. In this plan, "8 GB" means 8 GiB (8,1
 - **Only GPU memory is used for GPU tensors.** There is no automatic fallback to system memory.
 - **SC-007 is checked** by comparing the estimate with the increase in reported memory use. Driver overhead is measured first, then added to the estimate as a stated allowance.
 
-**Alternatives considered**: `gpu-allocator` (solves changing allocations, which we do not have); keeping the input embedding in RAM (saves 0.53 GiB but is not needed to fit).
+**On the CPU backend**, the same rules apply to system RAM:
+
+- The need is compared with the caller's limit and with the RAM that is available now, and the smaller one counts. RAM that the system can free at once, such as file cache, counts as available. Swap space does not.
+- Available RAM is read with `sysinfo`, using only its `system` feature. It is MIT-licensed and keeps `unsafe` system calls out of our code.
+- The 9B with a 16,384-token context needs about 5.8 GiB plus working space (*estimate*).
+- The check is a snapshot. Another program can still take the memory afterwards, so a failed allocation also returns an error.
+
+**Alternatives considered**: `gpu-allocator` (solves changing allocations, which we do not have); keeping the input embedding in RAM (saves 0.53 GiB but is not needed to fit); calling the operating system directly for free RAM (needs `unsafe` code per system).
 
 ## R9. Reading model files
 
@@ -184,7 +236,7 @@ This leaves about 1.7 GiB under the limit. In this plan, "8 GB" means 8 GiB (8,1
 
 **Rationale**: if another program shortens a mapped file, the host can crash, which the constitution forbids. Ordinary reads return an error instead, and the crate needs no `unsafe`. This departs from the `memmap2` suggestion in the Vizier issue, which was marked as open to change.
 
-**Cost**: the CPU reference holds the whole file in RAM. The test machine has 31.6 GiB (*measured*).
+**Cost**: the CPU reference holds the whole file in RAM, so it checks the available RAM first (R8). The test machine has 31.6 GiB (*measured*).
 
 **Checks**: magic and version, counts against the file size before allocating, overflow-safe arithmetic, alignment, duplicate names, overlapping or out-of-range tensors, expected shapes and nesting depth of arrays.
 
@@ -236,4 +288,4 @@ This leaves about 1.7 GiB under the limit. In this plan, "8 GB" means 8 GiB (8,1
 | Rust 1.99.1, CMake, Ninja | Present |
 | Visual Studio 2022 C++ tools | Folders present. The compiler itself was not checked |
 | Vulkan SDK (`glslc`, validation layers) | **Not found.** Needed to compile shaders and to build the score program with Vulkan |
-| Baseline zip and the two model files | Not downloaded |
+| Baseline zip, the two model files and Qwen's `tokenizer.json` | Not downloaded to the project's data folder |

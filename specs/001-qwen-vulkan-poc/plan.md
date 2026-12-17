@@ -14,11 +14,11 @@ The order follows the risk. The baseline and a small GPU speed test come first, 
 
 **Language/Version**: Rust 1.99, edition 2024. Shaders in GLSL, compiled to SPIR-V ahead of time
 
-**Primary Dependencies**: `ash` 0.38, `tokenizers` 0.23.2 (no default features, `fancy-regex`), `minijinja` 3 and `minijinja-contrib`, `half`, `bytemuck`, `rayon` (own pool only), `thiserror` 2, `tracing`. All have permissive licences
+**Primary Dependencies**: `ash` 0.38, `tokenizers` 0.23.2 (no default features, `fancy-regex`), `minijinja` 3 and `minijinja-contrib`, `half`, `bytemuck`, `rayon` (own pool only), `sysinfo` 0.40 (`system` feature only, to read free RAM), `thiserror` 2, `tracing`. All have permissive licences
 
 **Storage**: none. Model files are read from a path given by the caller
 
-**Testing**: `cargo test` with generated tiny models; correctness: scores compared with llama.cpp v1.2.0 (`b13368`) for the reference, and with the reference for Vulkan, using tolerances T0 to T3 in [research R4](research.md#r4-correctness-tolerances); speed: alternating runs against the same build's Vulkan backend, as set out in [research R11](research.md#r11-speed-measurement)
+**Testing**: `cargo test` with generated tiny models; correctness: tokens compared with Qwen's published tokenizer ([research R6](research.md#r6-text-handling)), scores compared with llama.cpp v1.2.0 (`b13368`) for the reference, and with the reference for Vulkan, using tolerances T0 to T3 in [research R4](research.md#r4-correctness-tolerances); speed: alternating runs against the same build's Vulkan backend, as set out in [research R11](research.md#r11-speed-measurement)
 
 **Target Platform**: Windows with an RTX 4070 SUPER for all GPU results. CI builds and runs the CPU tests on Windows and Linux
 
@@ -28,7 +28,7 @@ The order follows the risk. The baseline and a small GPU speed test come first, 
 
 **Constraints**: 9B with a 16,384-token context under 8 GiB of GPU memory; no network; no panics on bad files; `unsafe` only in the Vulkan crate
 
-**Scale/Scope**: one model family in two sizes, five tensor types, two backends, one request at a time
+**Scale/Scope**: one model family in two sizes, one tokenizer type, five tensor types, two backends, one request at a time
 
 ## Constitution Check
 
@@ -40,7 +40,7 @@ The order follows the risk. The baseline and a small GPU speed test come first, 
 | II. Correct Before Fast | CPU reference before the Vulkan backend. Scores compared, tolerances set first, checkpoint test included | Pass | Pass |
 | III. Measured, Not Claimed | Pinned build and files, ratios only, full record per run. Estimates are labelled | Pass | Pass |
 | IV. A Good Guest | No network, globals or environment. Own thread pool. Cancelling between tokens and batches | Pass | Pass |
-| V. Honest About Memory | Estimate and allocation share one calculation. Refusal before upload. Placement can be inspected | Pass | Pass |
+| V. Honest About Memory | Estimate and allocation share one calculation. Both backends refuse before loading weights: the GPU checks its own memory, the CPU checks RAM. Placement can be inspected | Pass | Pass |
 | VI. One Seam per Kind | `Backend` and `ModelFamily` traits, with one shared test set for backends | Pass | Pass |
 | VII. Untrusted Files | Header fully checked before use, tests with damaged files, ordinary reads instead of mapping | Pass | Pass |
 | Technology constraints | llama.cpp only in unpublished tools. Compiled shaders ship with source and a rebuild command. No weights in git | Pass | Pass |
@@ -103,7 +103,7 @@ varangian ──► varangian-models ──► varangian-core
     └───────► varangian-vulkan ──► varangian-core
 ```
 
-`varangian-models` and the backends never depend on each other. Text handling stays in `varangian` until something else needs it.
+`varangian-models` and the backends never depend on each other. Text handling stays in `varangian` until something else needs it. It holds one tokenizer recipe, `qwen35`, chosen by the tokenizer name in the model file. Adding a model with another tokenizer, such as Gemma, means adding its recipe and its own test texts.
 
 ## Order of work
 
@@ -113,10 +113,10 @@ Each phase ends in something that can be checked. Story numbers refer to the spe
 |---|---|---|
 | 0. Setup | Workspace, licence, CI, pinned downloads | CI passes on the new workspace |
 | 1. Evidence (Story 1) | Baseline scores and speeds, early GPU speed test | Baseline recorded, T1 set, and the speed test judged with the table in research R12 |
-| 2. Correct output (Story 2) | File reader, tokenizer, template, graph, CPU reference, sessions, public interface | Tokens identical. T0 passes, then T1 on the 2B and the 9B |
+| 2. Correct output (Story 2) | File reader, tokenizer, template, graph, size calculation, CPU reference with its RAM check, sessions, public interface | Tokens identical to Qwen's tokenizer. T0 passes, then T1 on the 2B and the 9B |
 | 3. GPU (Story 3) | Vulkan backend, then profiling and speed work | T2 passes, and the targets are met or the gap is explained |
 | 4. Checkpoints (Story 4) | Save and restore on both backends | T3 passes and the next reply starts in under 1 second |
-| 5. Memory (Story 5) | Limit, refusal, placement, checked estimate | The 9B runs under 8 GiB, and the estimate is at most 10% too high |
+| 5. Memory (Story 5) | Limit, refusal, placement, checked estimate | The 9B runs under 8 GiB, the estimate is at most 10% too high, and both backends refuse a model that does not fit |
 | 6. Report (Story 1) | Final measurements and the decision | `docs/reports/001-poc.md` is complete |
 
 **Two points where the work can stop early**:
@@ -124,7 +124,7 @@ Each phase ends in something that can be checked. Story numbers refer to the spe
 1. After phase 1, if the speed test still projects generation below 0.5x of the baseline after improving the kernel.
 2. In phase 3, if generation stays below 0.5x after serious profiling. The next step is then to look at building on infr.
 
-**What can overlap**: in phase 2, the tokenizer and template do not depend on the CPU backend. The size calculation is needed for allocation in phase 3, so it is built there. Phase 5 adds the limit, the refusal and the accuracy check.
+**What can overlap**: in phase 2, the tokenizer and template do not depend on the CPU backend. The size calculation is built in phase 2, where the CPU backend uses it to check RAM before loading. Phase 3 reuses it for GPU allocation. Phase 5 adds the GPU limit and refusal, and the accuracy check.
 
 ## Main risks
 

@@ -50,11 +50,11 @@ A developer adds Varangian to a Rust program, gives it a model file and a conver
 
 **Why this priority**: A wrong engine still writes fluent text, so speed means nothing until the output is proven correct. This story also creates the reference that the GPU path is checked against.
 
-**Independent Test**: On a machine without a GPU, run the test prompts through the reference and compare the tokens, the formatted conversations and the scores with the baseline's.
+**Independent Test**: On a machine without a GPU, run the test prompts through the reference and compare the tokens with the model's published tokenizer, and the formatted conversations and scores with the baseline's.
 
 **Acceptance Scenarios**:
 
-1. **Given** the test texts and conversations, **When** Varangian formats them and splits them into tokens, **Then** the results are identical to the baseline's.
+1. **Given** the test texts and conversations, **When** Varangian formats them and splits them into tokens, **Then** the tokens are identical to those of the model's published tokenizer, and the formatted conversations are identical to the baseline's.
 2. **Given** a test prompt, **When** the reference processes it, **Then** its scores match the baseline's within the stated tolerance.
 3. **Given** a loaded model, **When** the developer asks for a reply, **Then** text arrives as it is generated and stops at the model's end marker or at the caller's length limit.
 4. **Given** a reply in progress, **When** the developer cancels it, **Then** it stops before the next token and the program keeps running.
@@ -100,18 +100,18 @@ A developer asks how much memory a model needs at a chosen context length. If it
 
 **Why this priority**: Memory decides what runs at all on the 8 GB cards this project is for. It comes last because the test machine has 12 GB and can run the other stories without it.
 
-**Independent Test**: Ask for estimates at several context lengths and memory limits, then compare them with the memory actually used and with which loads were refused.
+**Independent Test**: On both backends, ask for estimates at several context lengths and memory limits, then compare them with the memory actually used and with which loads were refused.
 
 **Acceptance Scenarios**:
 
 1. **Given** a model file and a context length, **When** the developer asks for an estimate, **Then** they get the memory needed without loading the model.
 2. **Given** a limit of 8 GB, **When** Qwen3.5-9B is loaded with a 16,000-token context, **Then** it runs and stays under the limit.
-3. **Given** a limit or free memory that is too small, **When** the developer tries to load the model, **Then** loading fails with an error that states the memory needed and the memory available.
+3. **Given** a limit or free memory that is too small, on the GPU or on the CPU, **When** the developer tries to load the model, **Then** loading fails with an error that states the memory needed and the memory available.
 4. **Given** a loaded model, **When** the developer asks where its parts are stored, **Then** they can see what is in GPU memory and what is in system memory.
 
 ### Edge Cases
 
-- **Another model or data type:** a valid file with an unsupported model family or compressed type is refused before loading, and the error names it.
+- **Another model, tokenizer or data type:** a valid file with an unsupported model family, tokenizer type or compressed type is refused before loading, and the error names it. The library never guesses a tokenizer, because wrong tokens can still produce text that looks fine.
 - **No suitable GPU:** the GPU option returns an error that names what is missing. It never switches to the CPU without being asked.
 - **No matrix hardware:** the GPU path still gives correct results, more slowly.
 - **GPU lost or out of memory mid-reply:** the caller gets an error and the host program keeps running.
@@ -139,11 +139,11 @@ A developer asks how much memory a model needs at a chosen context length. If it
 
 - **FR-006**: The library MUST load the model files named in "Scope additions" from a path given by the caller.
 - **FR-007**: The library MUST check everything it reads from a model file before using it. A damaged or hostile file MUST produce an error, never a crash.
-- **FR-008**: The library MUST refuse unsupported model families and data types before loading the weights, and name what is unsupported.
+- **FR-008**: The library MUST refuse unsupported model families, tokenizer types and data types before loading the weights, and name what is unsupported.
 
 **Text and generation**
 
-- **FR-009**: The library MUST split text into tokens and format conversations exactly as the baseline does for the supported models.
+- **FR-009**: The library MUST split text into tokens exactly as the model's own published tokenizer does, using the steps that belong to the tokenizer type named in the model file. It MUST format conversations exactly as the baseline does with the template in the model file.
 - **FR-010**: Callers MUST be able to receive the reply as it is generated, set a length limit, and learn why it stopped: end of reply, length limit, full context or cancellation.
 - **FR-011**: Callers MUST be able to choose between always taking the highest-scoring token and random choice with a seed. On the same machine and setup, the same input and seed MUST give the same reply.
 - **FR-012**: Callers MUST be able to cancel during prompt reading and during generation.
@@ -161,8 +161,8 @@ A developer asks how much memory a model needs at a chosen context length. If it
 
 **Memory**
 
-- **FR-018**: Callers MUST be able to get a memory estimate for a model file and context length before loading, and to set a limit on the GPU memory used.
-- **FR-019**: Loading MUST fail if the model does not fit in the limit or in the free GPU memory. The error MUST state both the need and what is available. The library MUST NOT spill silently into slower memory.
+- **FR-018**: Callers MUST be able to get a memory estimate for a model file and context length before loading, and to set a limit on the memory used: GPU memory for the GPU backend, and system RAM for the CPU backend.
+- **FR-019**: Loading MUST fail if the model does not fit in the limit or in the free memory of the chosen backend: GPU memory for the GPU backend, and system RAM for the CPU backend. The error MUST state both the need and what is available. The library MUST NOT spill silently into slower memory.
 - **FR-020**: Callers MUST be able to see where the model's parts are stored.
 - **FR-021**: Releasing a model, conversation or checkpoint MUST free its memory.
 
@@ -185,10 +185,11 @@ The constitution requires each new model family, format, data type, backend and 
 |---|---|---|
 | Model family | Qwen3.5, text only: the 2B for development, the 9B for the final results | The demo. It is also Vizier's first planned local model |
 | File format | GGUF | Both test models are in this format |
+| Tokenizer type | `qwen35` | Both test models name it |
 | Compressed types | Only those found in the two Q4_K_M test files | Both test models |
 | CPU backend | Simple and slow | Correctness checks (User Story 2) |
 | GPU backend | Vulkan | The speed targets (User Story 3) |
-| GPU memory limit | Set by the caller | The 8 GB check (User Story 5) |
+| Memory limit | Set by the caller, on both backends | The 8 GB check, and tests of the refusal without a GPU (User Story 5) |
 | Random choice with a seed | Only the settings the model's publisher recommends | The example chat |
 
 ### Key Entities
@@ -206,13 +207,13 @@ The constitution requires each new model family, format, data type, backend and 
 
 | ID | Check | Target |
 |---|---|---|
-| **SC-001** | Tokens and formatted conversations | Identical to the baseline's on every test text |
+| **SC-001** | Tokens and formatted conversations | Tokens identical to the model's published tokenizer, and formatted conversations identical to the baseline's, on every test text. Any token difference from the baseline is listed and explained |
 | **SC-002** | Scores | Reference against baseline, and GPU against reference: within the stated tolerance at every compared position |
 | **SC-003** | Generation speed, 9B | At least 0.7x of the baseline |
 | **SC-004** | Prompt reading speed, 9B | At least 0.5x of the baseline |
 | **SC-005** | Prompt reuse, 9B | After a 10,000-token prompt, the next reply starts in under 1 second when up to 500 tokens follow the checkpoint, with the same result as a full reread |
 | **SC-006** | Memory, 9B | Runs with a 16,000-token context under a simulated 8 GB limit |
-| **SC-007** | Estimate accuracy | Real GPU memory use is never above the estimate, and the estimate is at most 10% too high |
+| **SC-007** | Estimate accuracy | Real GPU memory use is never above the estimate, and the estimate is at most 10% too high. On the CPU, the library never allocates more RAM than the estimate |
 | **SC-008** | Bad model files | Every file in the damaged-file test set gives an error, with no crash |
 | **SC-009** | Repeatability | Someone else can rerun the measurements on the test machine from the report alone and get ratios within 10% |
 | **SC-010** | Decision | The report states one decision and the results behind it |
@@ -237,7 +238,8 @@ If prompt reading misses its target, the report explains why and the team decide
 - **The 500-token limit in SC-005 is ours.** Text after a checkpoint still has to be read, so "under 1 second" needs a limit. It covers the new message and any earlier reply that follows the checkpoint.
 - **The 10% figures in SC-007 and SC-009 are ours.**
 - **Numeric tolerances are set during planning,** before any comparison is run.
-- **Test prompts** include a short chat, code, non-English text and one prompt of at least 10,000 tokens. The long one may be checked against the reference on the 2B only, because the reference is slow.
+- **The model's own tokenizer decides what is correct, not the baseline's.** The PoC issue asks for an exact match with llama.cpp, but llama.cpp skips a step that Qwen's tokenizer has: merging separate accent marks into one character. Score comparisons give both engines the same tokens, so they are not affected.
+- **Test prompts** include a short chat, code, non-English text, text with separate accent marks and one prompt of at least 10,000 tokens. The long one may be checked against the reference on the 2B only, because the reference is slow.
 - **Checkpoints stay in memory.** Saving them to disk is not included.
 
 **Conditions**

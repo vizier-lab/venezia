@@ -20,9 +20,10 @@ The checked header of one GGUF file. Opening it does not read the weights.
 | metadata | Names and typed values |
 | tensors | Name, shape, type, offset and size of each |
 | family | The matching model family |
+| tokenizer type | The tokenizer named in the file, which selects the recipe |
 | config | The family's settings (layers, widths, heads and so on) |
 
-**Rules**: every count, size and offset is checked against the file size before use. The family must be `qwen35`. Each type must be F32, Q4_K, Q5_K, Q6_K or Q8_0. All tensors the family needs must exist with the expected shapes. An unexpected tensor is an error, because ignoring it could hide a difference in the model.
+**Rules**: every count, size and offset is checked against the file size before use. The family must be `qwen35`, and so must the tokenizer type. Each tensor type must be F32, Q4_K, Q5_K, Q6_K or Q8_0. All tensors the family needs must exist with the expected shapes. An unexpected tensor is an error, because ignoring it could hide a difference in the model.
 
 ## MemoryEstimate
 
@@ -40,7 +41,7 @@ The checked header of one GGUF file. Opening it does not read the weights.
 
 Loaded weights, tokenizer and chat template, on one backend. Several sessions can share it.
 
-**Rules**: loading fails if the total is above the caller's limit or the free memory. A model cannot change after loading. Its memory is released when the model and all its sessions are dropped.
+**Rules**: loading fails if the total is above the caller's limit or the free memory of its backend (GPU memory or system RAM). A model cannot change after loading. Its memory is released when the model and all its sessions are dropped.
 
 ## Session
 
@@ -100,7 +101,7 @@ An independent copy in system RAM.
 |---|---|
 | name and device | For display and reports |
 | capabilities | Supported tensor types and operations |
-| memory | Total and free |
+| memory | Total and free: GPU memory for Vulkan, system RAM for the CPU |
 
 **Rules**: model code can read the capabilities but never the backend's identity. Anything unsupported is an error when the plan is prepared, never a silent fallback.
 
