@@ -7,6 +7,9 @@
 #include "common.glsl"
 #include "unpack.glsl"
 #define SPLIT
+#define ROWS 128
+#define TOKENS 128
+#define DEPTH 32
 #include "tile.glsl"
 
 // The size of one hardware multiplication: M x K times K x N.
@@ -29,10 +32,8 @@ void main() {
     uint first_row = gl_WorkGroupID.x * ROWS;
     uint first_token = gl_WorkGroupID.y * TOKENS;
     Sum sum[EACH];
-    Sum rest[EACH];
     [[unroll]] for (uint i = 0; i < EACH; i++) {
         sum[i] = Sum(0.0);
-        rest[i] = Sum(0.0);
     }
     for (uint col = 0; col < cols; col += DEPTH) {
         load(first_row, first_token, col);
@@ -42,6 +43,7 @@ void main() {
             if (tile < TILES) {
                 uint row = tile % (ROWS / M) * M;
                 uint token = tile / (ROWS / M) * N;
+                Sum rest = Sum(0.0);
                 [[unroll]] for (uint k = 0; k < DEPTH; k += K) {
                     uint l = (row * DEPTH + k) / 4;
                     uint r = (token * DEPTH + k) / 4;
@@ -58,15 +60,13 @@ void main() {
                     // that.
                     sum[i] = sum[i] + coopMatMulAdd(left, right, Sum(0.0));
                     // The product of both rests is too small to matter.
-                    rest[i] = coopMatMulAdd(left, right_rest, rest[i]);
-                    rest[i] = coopMatMulAdd(left_rest, right, rest[i]);
+                    rest = coopMatMulAdd(left, right_rest, rest);
+                    rest = coopMatMulAdd(left_rest, right, rest);
                 }
+                sum[i] = sum[i] + rest * (1.0 / REST);
             }
         }
         barrier();
-    }
-    [[unroll]] for (uint i = 0; i < EACH; i++) {
-        sum[i] = sum[i] + rest[i] * (1.0 / REST);
     }
     for (uint i = 0; i < EACH; i++) {
         uint tile = i * SUBGROUPS + gl_SubgroupID;

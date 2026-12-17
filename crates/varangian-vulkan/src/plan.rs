@@ -10,7 +10,7 @@ use varangian_core::{
 };
 
 use crate::commands::Commands;
-use crate::device::Gpu;
+use crate::device::{Gpu, MatrixSize};
 use crate::memory::{ALIGN, Blocks, Buffer, Copier, Place, Region, Tensors};
 use crate::pipeline::{Key, Push, suffix};
 use crate::profile::{Clock, Profile};
@@ -20,6 +20,8 @@ use crate::{MatrixPath, VulkanWeights};
 const MATRIX_TOKENS: usize = 4;
 /// Columns that the matrix shaders take at a time.
 const MATRIX_COLUMNS: usize = 64;
+/// Tokens and keys per group in `attention_coop.comp`.
+const KEY_TILE: usize = 64;
 /// As `GROUPS_X` in `common.glsl`.
 const GROUPS_X: u32 = 32_768;
 /// How many different batch sizes stay recorded, besides a single token.
@@ -63,7 +65,8 @@ impl Sizes {
     pub fn new(graph: &Graph, limits: &Limits, max_allocation: u64) -> Result<Self> {
         Ok(Self {
             states: Blocks::new(
-                graph.states().iter().map(|s| s.bytes(limits.context)),
+                // The matrix shader reads whole tiles of keys.
+                graph.states().iter().map(|s| s.bytes(limits.context.next_multiple_of(KEY_TILE))),
                 max_allocation,
             )?,
             values: WorkingLayout::new(graph, limits, ALIGN),
@@ -74,6 +77,11 @@ impl Sizes {
     pub fn working_bytes(&self) -> u64 {
         self.values.bytes + self.step.bytes
     }
+}
+
+/// A list with one piece of memory.
+fn only(range: Range<u64>) -> Vec<Range<u64>> {
+    std::iter::once(range).collect()
 }
 
 /// One shader call, with the memory it touches.
@@ -480,22 +488,70 @@ impl Run<'_> {
                 let q = self.range(a.q);
                 let number = self.tokens * a.heads;
                 let scale = 1.0 / (a.head_dim as f32).sqrt();
-                let push = Push::new(
-                    &[step, q.start, keys.start, values.start, out.start],
-                    &[a.heads as u32, a.kv_heads as u32, number as u32, scale.to_bits()],
-                );
-                vec![
-                    store(a.k, &keys),
-                    store(a.v, &values),
-                    call(
+                let addresses = [step, q.start, keys.start, values.start, out.start];
+                let mut work = vec![store(a.k, &keys), store(a.v, &values)];
+                let reads = vec![q.clone(), keys, values];
+                // The matrix shader takes whole tiles of tokens, and the other
+                // one the rest.
+                let mut tiled = 0;
+                if let Some(size) = self.matrix() {
+                    let tile = size.m.max(size.n) as usize;
+                    // The queries are changed in place.
+                    let nodes = self.plan.graph.nodes().iter();
+                    let only_here = nodes.filter(|n| n.op.inputs().contains(&a.q)).count() == 1;
+                    if a.head_dim.is_multiple_of(tile.max(size.k as usize)) && only_here {
+                        tiled = self.tokens / tile * tile;
+                    }
+                }
+                let row = (4 * a.heads * a.head_dim) as u64;
+                let middle = out.start + tiled as u64 * row;
+                if let Some(size) = self.matrix().filter(|_| tiled > 0) {
+                    let rows = tiled * a.heads;
+                    let part = q.start..q.start + tiled as u64 * row;
+                    work.push(call(
+                        "attention_split",
+                        &[a.head_dim as u32],
+                        Push::new(&[q.start], &[rows as u32]),
+                        groups(rows, 1),
+                        vec![],
+                        only(part),
+                    ));
+                    let push = Push::new(
+                        &addresses,
+                        &[a.heads as u32, a.kv_heads as u32, tiled as u32, scale.to_bits()],
+                    );
+                    let subgroups = 256 / self.plan.gpu.subgroup_size;
+                    work.push(call(
+                        "attention_coop",
+                        &[size.m, size.n, size.k, subgroups, a.head_dim as u32],
+                        push,
+                        [a.heads as u32, tiled.div_ceil(KEY_TILE) as u32],
+                        reads.clone(),
+                        only(out.start..middle),
+                    ));
+                }
+                if tiled < self.tokens {
+                    let start = tiled * a.heads;
+                    let push = Push::new(
+                        &addresses,
+                        &[
+                            a.heads as u32,
+                            a.kv_heads as u32,
+                            number as u32,
+                            scale.to_bits(),
+                            start as u32,
+                        ],
+                    );
+                    work.push(call(
                         "attention_each",
                         &[a.head_dim as u32],
                         push,
-                        groups(number, 1),
-                        vec![q, keys, values],
-                        vec![out],
-                    ),
-                ]
+                        groups(number - start, 1),
+                        reads,
+                        only(middle..out.end),
+                    ));
+                }
+                work
             }
             Op::CausalConv { x, weight, state } => {
                 let x = self.range(x);
@@ -545,6 +601,11 @@ impl Run<'_> {
         })
     }
 
+    /// The size for matrix hardware, if it is to be used.
+    fn matrix(&self) -> Option<MatrixSize> {
+        self.plan.gpu.matrix.filter(|_| self.plan.matrix == MatrixPath::Best)
+    }
+
     fn mat_mul(&self, weight: WeightId, x: ValueId, y: ValueId) -> Dispatch {
         let info = &self.plan.graph.weights()[weight.0];
         let (cols, rows, tokens) = (info.row_len(), info.rows(), self.rows(y));
@@ -558,9 +619,9 @@ impl Run<'_> {
             && cols.is_multiple_of(MATRIX_COLUMNS);
         let (shader, constants, push, groups) = if matrix {
             let push = Push::new(&addresses, &[cols as u32, rows as u32, tokens as u32]);
-            let groups = [rows.div_ceil(64) as u32, tokens.div_ceil(64) as u32];
-            let size = self.plan.gpu.matrix.filter(|_| self.plan.matrix == MatrixPath::Best);
-            match size {
+            let tile = if self.matrix().is_some() { 128 } else { 64 };
+            let groups = [rows.div_ceil(tile) as u32, tokens.div_ceil(tile) as u32];
+            match self.matrix() {
                 Some(s) => {
                     let constants = vec![s.m, s.n, s.k, 256 / self.plan.gpu.subgroup_size];
                     (format!("mul_mat_coop_{dtype}"), constants, push, groups)
@@ -570,10 +631,13 @@ impl Run<'_> {
         } else {
             let blocks = cols / block;
             // A power of two, because it divides the 128 threads of a group.
-            let lanes = 1 << blocks.min(16).ilog2();
+            // Found by measuring: several rows per thread save memory traffic,
+            // but small matrices have too few rows to keep all threads busy.
+            let (lanes, each) = if rows >= 2048 { (16, 4) } else { (32, 1) };
+            let lanes = 1 << blocks.min(lanes).ilog2();
             let push = Push::new(&addresses, &[cols as u32, rows as u32]);
-            let groups = [rows.div_ceil(128 / lanes) as u32, tokens as u32];
-            (format!("mul_vec_{dtype}"), vec![lanes as u32], push, groups)
+            let groups = [rows.div_ceil(128 / lanes * each) as u32, tokens as u32];
+            (format!("mul_vec_{dtype}"), vec![lanes as u32, each as u32], push, groups)
         };
         Dispatch { key: Key { shader, constants }, push, groups, reads: vec![x], writes: vec![out] }
     }

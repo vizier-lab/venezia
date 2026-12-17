@@ -1,12 +1,18 @@
 #version 460
-// Weights times one vector per token. Each group of threads takes a few rows,
-// and the threads of a row take turns with its blocks.
+// Weights times one vector per token. The threads of a group share a few sets
+// of rows, and the threads of a set take turns with the blocks.
+//
+// Each thread works on EACH rows at once. Every weight needs a number from the
+// vector, which is larger than the weight, so loading it once for several rows
+// saves most of the memory traffic.
 #include "common.glsl"
 #include "unpack.glsl"
 
-layout(local_size_x = 128) in;
+#define SIZE 128
+layout(local_size_x = SIZE) in;
 layout(constant_id = 0) const uint LANES = 16;
-const uint ROWS = 128 / LANES;
+layout(constant_id = 1) const uint EACH = 4;
+const uint SETS = SIZE / LANES;
 
 layout(push_constant) uniform Push {
     Weights w;
@@ -16,39 +22,63 @@ layout(push_constant) uniform Push {
     uint rows;
 };
 
-shared float sums[128];
+shared float sums[SIZE * EACH];
 
 void main() {
     uint token = gl_WorkGroupID.y;
     uint lane = gl_LocalInvocationIndex % LANES;
-    uint row = gl_WorkGroupID.x * ROWS + gl_LocalInvocationIndex / LANES;
-    float sum = 0;
-    if (row < rows) {
+    uint first = (gl_WorkGroupID.x * SETS + gl_LocalInvocationIndex / LANES) * EACH;
+    float sum[EACH];
+    [[unroll]] for (uint r = 0; r < EACH; r++) {
+        sum[r] = 0;
+    }
 #if defined(F32)
-        for (uint i = lane; i < cols; i += LANES) {
-            sum += w.v[row * cols + i] * x.v[token * cols + i];
+    for (uint i = lane; i < cols; i += LANES) {
+        float v = x.v[token * cols + i];
+        [[unroll]] for (uint r = 0; r < EACH; r++) {
+            if (first + r < rows) {
+                sum[r] += w.v[(first + r) * cols + i] * v;
+            }
         }
+    }
 #else
-        uint parts = cols / 32;
-        for (uint block = lane * PARTS_PER_BLOCK; block < parts; block += LANES * PARTS_PER_BLOCK) {
-            for (uint n = block; n < block + PARTS_PER_BLOCK; n++) {
-                Part p = part_at(w, row * parts + n);
-                uint at = token * cols + n * 32;
-                [[unroll]] for (uint i = 0; i < 8; i++) {
-                    uint a = at + 4 * i;
-                    sum += dot(weights_at(w, p, i),
-                               vec4(x.v[a], x.v[a + 1], x.v[a + 2], x.v[a + 3]));
+    uint parts = cols / 32;
+    Floats4 x4 = Floats4(uint64_t(x) + 4 * uint64_t(token * cols));
+    for (uint block = lane * PARTS_PER_BLOCK; block < parts; block += LANES * PARTS_PER_BLOCK) {
+        [[unroll]] for (uint n = block; n < block + PARTS_PER_BLOCK; n++) {
+            vec4 v[8];
+            vec2 plain = vec2(0);
+            [[unroll]] for (uint i = 0; i < 8; i++) {
+                v[i] = x4.v[n * 8 + i];
+#if defined(Q4K) || defined(Q5K)
+                plain[i / 4] += dot(v[i], vec4(1));
+#endif
+            }
+            [[unroll]] for (uint r = 0; r < EACH; r++) {
+                if (first + r < rows) {
+                    Part p = part_at(w, (first + r) * parts + n);
+                    vec2 product = vec2(0);
+                    [[unroll]] for (uint i = 0; i < 8; i++) {
+                        product[i / 4] += dot(numbers_at(p, i), v[i]);
+                    }
+                    sum[r] += dot(p.scale, product) + dot(p.offset, plain);
                 }
             }
         }
-#endif
     }
-    sums[gl_LocalInvocationIndex] = sum;
+#endif
+    [[unroll]] for (uint r = 0; r < EACH; r++) {
+        sums[gl_LocalInvocationIndex * EACH + r] = sum[r];
+    }
     barrier();
-    if (lane == 0 && row < rows) {
-        for (uint i = 1; i < LANES; i++) {
-            sum += sums[gl_LocalInvocationIndex + i];
+    if (lane == 0) {
+        [[unroll]] for (uint r = 0; r < EACH; r++) {
+            if (first + r < rows) {
+                for (uint i = 1; i < LANES; i++) {
+                    sum[r] += sums[(gl_LocalInvocationIndex + i) * EACH + r];
+                }
+                y.v[token * rows + first + r] = sum[r];
+            }
         }
-        y.v[token * rows + row] = sum;
     }
 }

@@ -2,6 +2,9 @@
 // Weights times many vectors, without matrix hardware.
 #include "common.glsl"
 #include "unpack.glsl"
+#define ROWS 64
+#define TOKENS 64
+#define DEPTH 64
 #include "tile.glsl"
 
 void main() {

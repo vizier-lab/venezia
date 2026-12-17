@@ -98,10 +98,13 @@ pub fn run(check: bool) -> Result {
         .output()
         .map_err(|e| format!("glslc: {e}. It is part of the Vulkan SDK"))?;
     let version = String::from_utf8(version.stdout)?;
-    if compiled.exists() {
-        std::fs::remove_dir_all(&compiled)?;
+    // The old ones are only replaced if everything compiles, because this tool
+    // cannot be built without them.
+    let fresh = folder().join("compiled.new");
+    if fresh.exists() {
+        std::fs::remove_dir_all(&fresh)?;
     }
-    std::fs::create_dir_all(&compiled)?;
+    std::fs::create_dir_all(&fresh)?;
     for (name, source, variant) in outputs()? {
         let mut command = Command::new(glslc());
         command.args(["--target-env=vulkan1.3", "-O", "-Werror"]);
@@ -109,11 +112,15 @@ pub fn run(check: bool) -> Result {
             command.arg(format!("-D{v}"));
         }
         let status =
-            command.arg(folder().join(source)).arg("-o").arg(compiled.join(&name)).status()?;
+            command.arg(folder().join(source)).arg("-o").arg(fresh.join(&name)).status()?;
         if !status.success() {
             return Err(format!("{name} did not compile").into());
         }
     }
+    if compiled.exists() {
+        std::fs::remove_dir_all(&compiled)?;
+    }
+    std::fs::rename(&fresh, &compiled)?;
     let saved = Record {
         compiler: version.lines().next().unwrap_or_default().to_owned(),
         sources: source_hashes()?,

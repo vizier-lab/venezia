@@ -24,7 +24,7 @@ void main() {
     if (place < width / 32) {
         Part p = part_at(table, row * (width / 32) + place);
         [[unroll]] for (uint i = 0; i < 8; i++) {
-            vec4 v = weights_at(table, p, i);
+            vec4 v = weights_at(p, i);
             uint to = token * width + place * 32 + i * 4;
             y.v[to] = v.x;
             y.v[to + 1] = v.y;

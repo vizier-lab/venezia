@@ -168,7 +168,7 @@
 
 **Independent Test**: the 9B runs with a 16,384-token context under an 8 GiB limit, and is refused under 4 GiB before any weights are uploaded
 
-- [ ] T067 [US4] Write refusal tests in `crates/varangian/tests/memory.rs` for both backends: the error states the need and what is available, nothing is uploaded, a second session that does not fit is refused, and dropping models, sessions and checkpoints releases their memory
+- [X] T067 [US4] Write refusal tests in `crates/varangian/tests/memory.rs` for both backends: the error states the need and what is available, nothing is uploaded, a second session that does not fit is refused, and dropping models, sessions and checkpoints releases their memory
 - [ ] T068 [US4] Apply the caller's limit and the free budget from `VK_EXT_memory_budget` before allocating in `crates/varangian-vulkan/src/memory.rs`. Never fall back to system memory
 - [X] T069 [P] [US4] Implement `Model::placement` in `crates/varangian/src/model.rs`
 - [ ] T070 [US4] (test machine) Measure the driver overhead and set the stated allowance in `crates/varangian-vulkan/src/memory.rs`

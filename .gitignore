@@ -10,3 +10,6 @@ __pycache__/
 Thumbs.db
 *.log
 *.tmp
+
+# A shader build that failed
+/crates/varangian-vulkan/shaders/compiled.new/

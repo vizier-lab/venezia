@@ -32,6 +32,12 @@ source = "attention_rope.comp"
 source = "attention_store.comp"
 
 [[shader]]
+source = "attention_split.comp"
+
+[[shader]]
+source = "attention_coop.comp"
+
+[[shader]]
 source = "attention_each.comp"
 
 [[shader]]

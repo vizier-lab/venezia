@@ -52,6 +52,9 @@ pub fn failed(what: &str) -> impl Fn(vk::Result) -> Error + '_ {
 const EXTENSION_BUDGET: &CStr = ash::ext::memory_budget::NAME;
 const EXTENSION_MATRIX: &CStr = ash::khr::cooperative_matrix::NAME;
 
+/// Shared memory that the shaders for matrix hardware need, in bytes.
+const MATRIX_SHARED: u32 = 40_960;
+
 struct Candidate {
     physical: vk::PhysicalDevice,
     name: String,
@@ -105,6 +108,7 @@ unsafe fn examine(instance: &ash::Instance, physical: vk::PhysicalDevice) -> Res
         }
         instance.get_physical_device_features2(physical, &mut features);
         let shader_int16 = features.features.shader_int16;
+        let shader_int64 = features.features.shader_int64;
         let mut v11p = vk::PhysicalDeviceVulkan11Properties::default();
         let mut properties2 = vk::PhysicalDeviceProperties2::default().push_next(&mut v11p);
         instance.get_physical_device_properties2(physical, &mut properties2);
@@ -113,6 +117,7 @@ unsafe fn examine(instance: &ash::Instance, physical: vk::PhysicalDevice) -> Res
             (v11.storage_buffer16_bit_access, "16-bit storage"),
             (v12.shader_float16, "16-bit floats"),
             (shader_int16, "16-bit integers"),
+            (shader_int64, "64-bit integers"),
             (v12.buffer_device_address, "buffer addresses"),
             (v13.synchronization2, "synchronization2"),
             (v13.subgroup_size_control, "subgroup size control"),
@@ -134,6 +139,7 @@ unsafe fn examine(instance: &ash::Instance, physical: vk::PhysicalDevice) -> Res
             candidate.problem = Some("its limits for compute work are too low".into());
         }
         candidate.has_matrix = matrix_extension
+            && properties.limits.max_compute_shared_memory_size >= MATRIX_SHARED
             && matrix.cooperative_matrix == vk::TRUE
             && v12.vulkan_memory_model == vk::TRUE;
         Ok(candidate)
@@ -252,7 +258,8 @@ impl Gpu {
                 extensions.push(EXTENSION_MATRIX.as_ptr());
                 info = info.push_next(&mut matrix_features);
             }
-            let features = vk::PhysicalDeviceFeatures::default().shader_int16(true);
+            let features =
+                vk::PhysicalDeviceFeatures::default().shader_int16(true).shader_int64(true);
             let info = info
                 .queue_create_infos(&queues)
                 .enabled_extension_names(&extensions)

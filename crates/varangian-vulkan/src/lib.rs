@@ -74,13 +74,18 @@ impl VulkanBackend {
 
     /// Opens a GPU with settings for tests and measurements.
     pub fn for_testing(options: VulkanOptions, testing: Testing) -> Result<Self> {
+        let gpu = Gpu::open(options.device)?;
+        // Without matrix hardware, a large batch late in a long conversation
+        // could take longer than the system lets a GPU work without a break.
+        let fast = gpu.matrix.is_some() && testing.matrix == MatrixPath::Best;
+        let batch = if fast { 512 } else { 128 };
         Ok(Self {
-            gpu: Arc::new(Gpu::open(options.device)?),
+            gpu: Arc::new(gpu),
             budget: Budget::new(options.memory_limit),
             capabilities: Capabilities {
                 dtypes: DType::ALL.to_vec(),
                 ops: OpKind::ALL.to_vec(),
-                batch: 512,
+                batch,
             },
             testing,
             profile: Arc::default(),

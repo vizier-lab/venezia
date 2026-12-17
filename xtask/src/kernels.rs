@@ -99,7 +99,9 @@ fn worst(ours: &[f32], inputs: &[f32], plain: &[f32], first: usize) -> f64 {
             distance += (f64::from(y) - expected).powi(2);
             length += expected * expected;
         }
-        worst = worst.max((distance / length).sqrt());
+        let error = (distance / length).sqrt();
+        // `max` would leave out results that are not numbers.
+        worst = if error.is_nan() { f64::INFINITY } else { worst.max(error) };
     }
     worst
 }

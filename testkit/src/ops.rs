@@ -275,7 +275,8 @@ pub fn weight_types(backend: &dyn Backend, limit: f64) {
 pub fn same_as(backend: &dyn Backend, reference: &dyn Backend, limit: f64) {
     let count = 600;
     let limits = Limits { context: count, batch: 512, outputs: 512 };
-    let batches = [512, 1, 80, 1, 6];
+    // Some are no multiple of the tiles that backends may work in.
+    let batches = [512, 1, 53, 1, 23, 10];
     let tokens: Vec<u32> = (0..count as u32).collect();
     type Make = fn(&mut Builder, &mut Random, usize) -> ValueId;
     let cases: [(&str, Make); 3] = [

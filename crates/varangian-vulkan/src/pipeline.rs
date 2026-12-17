@@ -50,6 +50,8 @@ shaders!(
     "basic_slice",
     "attention_rope",
     "attention_store",
+    "attention_split",
+    "attention_coop",
     "attention_each",
     "linear_attention_conv",
     "linear_attention_delta",
