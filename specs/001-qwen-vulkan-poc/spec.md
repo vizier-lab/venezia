@@ -1,4 +1,4 @@
-# Feature Specification: PoC, Qwen3.5-9B on the GPU, correct and fast enough
+# Feature Specification: PoC, Qwen3.5-9B on the GPU
 
 **Feature Branch**: `001-qwen-vulkan-poc`
 
@@ -10,11 +10,11 @@
 
 ## Overview
 
-Varangian is a library that lets a Rust program run a language model on the user's own computer, with no separate server and no network. This proof of concept (PoC) finds out, with measurements, whether it is worth building further.
+Varangian is a library that lets a Rust program run a language model on the user's own computer, with no separate server and no network. This proof of concept (PoC) builds a working version for one model. **The output is the library,** a set of Rust crates. It is not an application.
 
-**The demo:** a small example program chats with Qwen3.5-9B on the GPU. It then answers a second message on a 10,000-token prompt without rereading that prompt.
+**The demo:** a small example, included to show the library working, chats with Qwen3.5-9B on the GPU. It then answers a second message on a 10,000-token prompt without rereading that prompt.
 
-**Finishing and passing are different.** The PoC is finished when every check has a measured result and a decision is written down. A missed target, with its cause explained, is a valid result.
+**Building comes first.** Comparing Varangian with llama.cpp, for correctness and for speed, is a separate spec that follows this one. The decision on whether Varangian is worth building further belongs there. Notes for it are kept in [deferred-comparison.md](deferred-comparison.md).
 
 | Term | Meaning |
 |---|---|
@@ -23,62 +23,45 @@ Varangian is a library that lets a Rust program run a language model on the user
 | Prompt reading | Taking in the conversation before the reply starts |
 | Generation | Writing the reply |
 | Checkpoint | A saved copy of the model's state at one point in the conversation |
-| Baseline | One fixed build of llama.cpp, the engine Varangian is compared with |
 | Reference | Varangian's own simple, slow CPU path, used to check the GPU path |
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Decide from evidence (Priority: P1)
+### User Story 1 - Get correct output from a local model file (Priority: P1)
 
-The Varangian team wants to know whether to continue, change direction or stop. They need trustworthy baseline numbers, an early sign of whether the GPU approach can be fast, and a final report that leads to a decision.
+A developer adds Varangian to a Rust program, gives it a model file and a conversation, and receives the reply piece by piece. Each part is tested against a known answer, not just by whether the text reads well.
 
-**Why this priority**: The decision is the purpose of the PoC. The baseline is also needed by every other story, and the early speed test can show a dead end before most of the work is done.
+**Why this priority**: It is the first version that does something useful, and it creates the reference that the GPU path is checked against.
 
-**Independent Test**: With no engine built, run the baseline script and the GPU speed test on the test machine. Both produce numbers that can be repeated.
-
-**Acceptance Scenarios**:
-
-1. **Given** the test machine and the two model files, **When** someone runs the baseline script, **Then** it records the baseline's scores on the test prompts and its prompt reading and generation speeds, at short and long context.
-2. **Given** one matrix multiplication on weights compressed as in the model file, **When** the speed test runs with and without the GPU's matrix hardware (cooperative matrix), **Then** both speeds are recorded, along with what they suggest about reaching the targets.
-3. **Given** all checks have been measured, **When** the report is written, **Then** it shows each target beside its result and states one decision: continue, continue with changes, or stop and rethink.
-
----
-
-### User Story 2 - Get correct output from a local model file (Priority: P2)
-
-A developer adds Varangian to a Rust program, gives it a model file and a conversation, and receives the reply piece by piece. They can trust that the model is being run correctly, not just that the text reads well.
-
-**Why this priority**: A wrong engine still writes fluent text, so speed means nothing until the output is proven correct. This story also creates the reference that the GPU path is checked against.
-
-**Independent Test**: On a machine without a GPU, run the test prompts through the reference and compare the tokens with the model's published tokenizer, and the formatted conversations and scores with the baseline's.
+**Independent Test**: On a machine without a GPU, compare the tokens with the model's published tokenizer and the formatted conversations with prepared examples. Run the tests of each calculation, then chat with the 2B.
 
 **Acceptance Scenarios**:
 
-1. **Given** the test texts and conversations, **When** Varangian formats them and splits them into tokens, **Then** the tokens are identical to those of the model's published tokenizer, and the formatted conversations are identical to the baseline's.
-2. **Given** a test prompt, **When** the reference processes it, **Then** its scores match the baseline's within the stated tolerance.
+1. **Given** the test texts and conversations, **When** Varangian formats them and splits them into tokens, **Then** the tokens are identical to those of the model's published tokenizer, and the formatted conversations are identical to the prepared examples.
+2. **Given** small inputs with answers worked out separately, **When** each calculation of the model runs, **Then** it gives those answers.
 3. **Given** a loaded model, **When** the developer asks for a reply, **Then** text arrives as it is generated and stops at the model's end marker or at the caller's length limit.
 4. **Given** a reply in progress, **When** the developer cancels it, **Then** it stops before the next token and the program keeps running.
 5. **Given** a damaged, cut-off or hostile model file, **When** the developer tries to load it, **Then** they receive an error that says what is wrong, and the program does not crash.
 
 ---
 
-### User Story 3 - Chat at a usable speed on the GPU (Priority: P3)
+### User Story 2 - Chat at a usable speed on the GPU (Priority: P2)
 
-A person chats with Qwen3.5-9B through the example program. Replies appear at a comfortable speed, and the results are as correct as the reference's.
+A developer switches the library to the GPU backend and chats with Qwen3.5-9B through the included example. Replies appear at a comfortable speed, and the results are as correct as the reference's.
 
-**Why this priority**: This is the main unknown. The rest of the project depends on reaching a useful share of the baseline's speed.
+**Why this priority**: The project is meant for local chat on a consumer GPU. The CPU path alone is too slow for that.
 
-**Independent Test**: Run the same model file and prompts on the GPU with Varangian and with the baseline, then compare speeds. Compare the GPU scores with the reference's.
+**Independent Test**: Run the test prompts on the GPU and compare the scores with the reference's. Measure the speed and chat with the 9B.
 
 **Acceptance Scenarios**:
 
 1. **Given** the test prompts, **When** they run on the GPU, **Then** the scores match the reference's within the stated tolerance.
-2. **Given** the same machine, model file and settings, **When** both engines are measured, **Then** Varangian's speeds are reported as ratios to the baseline, for prompt reading and generation separately.
+2. **Given** the test machine and the 9B, **When** the speed is measured, **Then** tokens per second are recorded for prompt reading and generation separately, at short and long context.
 3. **Given** a program that uses the reference, **When** the developer switches it to the GPU, **Then** only the choice of backend changes in their code.
 
 ---
 
-### User Story 4 - Continue without rereading (Priority: P4)
+### User Story 3 - Continue without rereading (Priority: P3)
 
 A developer knows which part of a conversation will stay the same. They save a checkpoint there and continue from it later, so the next reply starts almost at once instead of after the whole prompt is read again.
 
@@ -94,7 +77,7 @@ A developer knows which part of a conversation will stay the same. They save a c
 
 ---
 
-### User Story 5 - Know whether it fits before loading (Priority: P5)
+### User Story 4 - Know whether it fits before loading (Priority: P4)
 
 A developer asks how much memory a model needs at a chosen context length. If it will not fit, loading is refused with a clear reason, so the computer does not become mysteriously slow.
 
@@ -129,11 +112,11 @@ A developer asks how much memory a model needs at a chosen context length. If it
 
 **Evidence**
 
-- **FR-001**: The project MUST fix one llama.cpp build and the exact model files as the baseline, identified well enough for someone else to obtain the same ones.
-- **FR-002**: A script MUST measure the baseline's scores and speeds on the project's test prompts. The baseline MUST use its GPU path with its fast settings on, so the comparison is fair.
-- **FR-003**: The GPU speed test MUST be run, with and without matrix hardware, before the GPU backend is built.
-- **FR-004**: Every speed result MUST be a ratio to the baseline using the same machine, model file and settings. It MUST report prompt reading and generation separately, at short and long context.
-- **FR-005**: The final report MUST give the results, the hardware and software versions, the commands used, what was not tested, and the decision.
+- **FR-001**: The project MUST fix the exact model files and tokenizer file it tests with, identified well enough for someone else to obtain the same ones.
+- **FR-002**: A script MUST measure Varangian's own speed in tokens per second, for prompt reading and generation separately, at short and long context.
+- **FR-003**: The GPU multiplication MUST be timed with and without matrix hardware before the rest of the GPU backend is built, to choose the approach.
+- **FR-004**: Speeds MUST be recorded with the machine, model file, versions and command. They MUST be presented as measurements, not as a claim of being fast.
+- **FR-005**: The final report MUST give the results, the hardware and software versions, the commands used, what was not tested, and what is still unproven without the comparison.
 
 **Model files**
 
@@ -143,7 +126,7 @@ A developer asks how much memory a model needs at a chosen context length. If it
 
 **Text and generation**
 
-- **FR-009**: The library MUST split text into tokens exactly as the model's own published tokenizer does, using the steps that belong to the tokenizer type named in the model file. It MUST format conversations exactly as the baseline does with the template in the model file.
+- **FR-009**: The library MUST split text into tokens exactly as the model's own published tokenizer does, using the steps that belong to the tokenizer type named in the model file. It MUST format conversations exactly as the template in the model file defines.
 - **FR-010**: Callers MUST be able to receive the reply as it is generated, set a length limit, and learn why it stopped: end of reply, length limit, full context or cancellation.
 - **FR-011**: Callers MUST be able to choose between always taking the highest-scoring token and random choice with a seed. On the same machine and setup, the same input and seed MUST give the same reply.
 - **FR-012**: Callers MUST be able to cancel during prompt reading and during generation.
@@ -151,7 +134,7 @@ A developer asks how much memory a model needs at a chosen context length. If it
 **Backends and correctness**
 
 - **FR-013**: The library MUST provide a simple CPU backend as the reference and one GPU backend.
-- **FR-014**: The reference MUST match the baseline, and the GPU backend MUST match the reference, within tolerances that are written down before the comparison is run. A tolerance MUST NOT be widened without explaining where the difference comes from.
+- **FR-014**: The GPU backend MUST match the reference within a tolerance that is written down before the comparison is run. The tolerance MUST NOT be widened without explaining where the difference comes from.
 - **FR-015**: Both backends MUST offer the same features through the same public interface. Adding or replacing a backend MUST NOT require changes to model code or to the public interface.
 
 **Checkpoints**
@@ -173,7 +156,7 @@ A developer asks how much memory a model needs at a chosen context length. If it
 
 **Delivery**
 
-- **FR-024**: The result MUST be a set of Rust crates under the MIT licence that another Rust project can use from source, without llama.cpp or another inference engine inside.
+- **FR-024**: The result MUST be a set of Rust crates under the MIT licence that another Rust project can use from source, without another inference engine inside.
 - **FR-025**: The example chat program MUST use only the public interface.
 - **FR-026**: Automated checks MUST run on every proposed change, with no GPU, network or downloaded model needed. Checks that do need them MUST be visibly marked as skipped.
 
@@ -187,9 +170,9 @@ The constitution requires each new model family, format, data type, backend and 
 | File format | GGUF | Both test models are in this format |
 | Tokenizer type | `qwen35` | Both test models name it |
 | Compressed types | Only those found in the two Q4_K_M test files | Both test models |
-| CPU backend | Simple and slow | Correctness checks (User Story 2) |
-| GPU backend | Vulkan | The speed targets (User Story 3) |
-| Memory limit | Set by the caller, on both backends | The 8 GB check, and tests of the refusal without a GPU (User Story 5) |
+| CPU backend | Simple and slow | Correctness checks (User Story 1) |
+| GPU backend | Vulkan | Chat at a usable speed (User Story 2) |
+| Memory limit | Set by the caller, on both backends | The 8 GB check, and tests of the refusal without a GPU (User Story 4) |
 | Random choice with a seed | Only the settings the model's publisher recommends | The example chat |
 
 ### Key Entities
@@ -199,7 +182,7 @@ The constitution requires each new model family, format, data type, backend and 
 - **Checkpoint**: a saved copy of a session's state at one point. It belongs to the model and setup it came from.
 - **Memory estimate**: the memory needed for a model at a context length, split into weights, conversation state and working space.
 - **Backend**: the part that does the calculations on one type of hardware.
-- **Baseline record**: the baseline's scores and speeds, with the versions, files and settings that produced them.
+- **Speed record**: measured speeds, with the machine, versions, file and command that produced them.
 
 ## Success Criteria *(mandatory)*
 
@@ -207,48 +190,39 @@ The constitution requires each new model family, format, data type, backend and 
 
 | ID | Check | Target |
 |---|---|---|
-| **SC-001** | Tokens and formatted conversations | Tokens identical to the model's published tokenizer, and formatted conversations identical to the baseline's, on every test text. Any token difference from the baseline is listed and explained |
-| **SC-002** | Scores | Reference against baseline, and GPU against reference: within the stated tolerance at every compared position |
-| **SC-003** | Generation speed, 9B | At least 0.7x of the baseline |
-| **SC-004** | Prompt reading speed, 9B | At least 0.5x of the baseline |
+| **SC-001** | Tokens and formatted conversations | Tokens identical to the model's published tokenizer, and formatted conversations identical to the prepared examples, on every test text |
+| **SC-002** | Scores | Every calculation gives its known answer on the reference, and the GPU matches the reference within the stated tolerance at every compared position |
+| **SC-003** | Generation speed, 9B | Measured and recorded at short and long context. No target in this spec |
+| **SC-004** | Prompt reading speed, 9B | Measured and recorded at short and long context. No target in this spec |
 | **SC-005** | Prompt reuse, 9B | After a 10,000-token prompt, the next reply starts in under 1 second when up to 500 tokens follow the checkpoint, with the same result as a full reread |
 | **SC-006** | Memory, 9B | Runs with a 16,000-token context under a simulated 8 GB limit |
 | **SC-007** | Estimate accuracy | Real GPU memory use is never above the estimate, and the estimate is at most 10% too high. On the CPU, the library never allocates more RAM than the estimate |
 | **SC-008** | Bad model files | Every file in the damaged-file test set gives an error, with no crash |
-| **SC-009** | Repeatability | Someone else can rerun the measurements on the test machine from the report alone and get ratios within 10% |
-| **SC-010** | Decision | The report states one decision and the results behind it |
+| **SC-009** | Repeatability | Someone else can rerun the measurements on the test machine from the report alone and get speeds within 10% |
+| **SC-010** | Report | It lists every result, what was not tested and what is still unproven |
 
-**How speed leads to a decision**
+**What this PoC does not prove**
 
-Speed counts only for a version that passes SC-001 and SC-002.
-
-| Generation speed | What happens |
-|---|---|
-| 0.7x or more | Target met |
-| 0.5x to just under 0.7x | Target missed. The report shows where the time goes, and the team decides |
-| Under 0.5x after serious profiling | Stop and rethink, starting with building on [infr](https://github.com/kryptic-sh/infr) |
-
-If prompt reading misses its target, the report explains why and the team decides.
+The reference is tested part by part, but it is not compared with another engine here. A mistake that is in both the reference and the GPU path would go unnoticed, and the text could still look fluent. Until the comparison is done, the report MUST NOT say that the results are proven correct, or that Varangian is fast or slow.
 
 ## Assumptions
 
 **Defaults chosen in this spec.** The issues do not settle these:
 
-- **Speed targets are judged at short context,** as in section 5.2 of the Vizier issue. Long-context ratios are reported beside them but do not decide the result.
 - **The 500-token limit in SC-005 is ours.** Text after a checkpoint still has to be read, so "under 1 second" needs a limit. It covers the new message and any earlier reply that follows the checkpoint.
 - **The 10% figures in SC-007 and SC-009 are ours.**
-- **Numeric tolerances are set during planning,** before any comparison is run.
-- **The model's own tokenizer decides what is correct, not the baseline's.** The PoC issue asks for an exact match with llama.cpp, but llama.cpp skips a step that Qwen's tokenizer has: merging separate accent marks into one character. Score comparisons give both engines the same tokens, so they are not affected.
+- **The numeric tolerances are set during planning,** before any comparison is run.
+- **The model's own tokenizer decides what is correct.** The PoC issue asks for an exact match with llama.cpp, but llama.cpp skips a step that Qwen's tokenizer has: merging separate accent marks into one character.
 - **Test prompts** include a short chat, code, non-English text, text with separate accent marks and one prompt of at least 10,000 tokens. The long one may be checked against the reference on the 2B only, because the reference is slow.
 - **Checkpoints stay in memory.** Saving them to disk is not included.
 
 **Conditions**
 
 - **Available as crates** means usable from source during the PoC. A crates.io release and a stable interface come later.
-- **The PoC issue takes priority over the Vizier issue** where they differ. For example, the early speed test covers Vulkan only, without the CubeCL comparison.
+- **This spec covers part of the PoC issue.** The baseline, the score and speed comparison with llama.cpp, the speed targets and the decision move to the separate spec. Where the PoC issue and the Vizier issue differ, the PoC issue counts.
 - **The only test machine** is an RTX 4070 SUPER (12 GB) on Windows. Results say nothing certain about AMD, Intel, Linux or a real 8 GB card.
 - **The 8 GB limit is simulated.** On a real 8 GB card, the desktop and other apps also use part of the memory, so the report states how much room is left.
 - **Model files are downloaded by the person running the tests** and never stored in the repository.
 - **One request runs at a time.**
 
-**Not included:** the Vizier integration, tool-call grammars, image input, other model families including mixture-of-experts, other GPU backends, a fast CPU backend, an 8-bit conversation cache, speculative decoding and batching.
+**Not included:** any comparison with llama.cpp or another engine, the Vizier integration, tool-call grammars, image input, other model families including mixture-of-experts, other GPU backends, a fast CPU backend, an 8-bit conversation cache, speculative decoding and batching.

@@ -1,4 +1,4 @@
-# Specification Quality Checklist: PoC, Qwen3.5-9B on the GPU, correct and fast enough
+# Specification Quality Checklist: PoC, Qwen3.5-9B on the GPU
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-17
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- **Exception:** the spec names Rust, GGUF, Vulkan, Qwen3.5 and llama.cpp. They are the scope of the PoC, not design choices made here, and the constitution requires a spec to name each new format, model family and backend. Crate layout, libraries, shaders and interface signatures are left to the plan.
+- **Exception:** the spec names Rust, GGUF, Vulkan, and Qwen3.5. They are the scope of the PoC, not design choices made here, and the constitution requires a spec to name each new format, model family and backend. Crate layout, libraries, shaders and interface signatures are left to the plan.
 - **For the plan:** the numeric tolerances behind SC-002, SC-005 and FR-014 must be set before any comparison is run.

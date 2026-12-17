@@ -8,21 +8,15 @@ Facts marked *read* come from the named source. Facts marked *measured* were obs
 
 1. **Both test files contain Q5_K weights.** The Vizier issue lists Q4_K, Q6_K, Q8_0 and F16. The files actually use F32, Q4_K, Q5_K, Q6_K and Q8_0, and no F16 (R2).
 2. **The 2B does not test everything the 9B needs.** It reuses the input embedding as its output layer, and its linear attention has equal key and value head counts. The 9B does neither (R2).
-3. **llama.cpp's CPU path is not exact for compressed weights.** It also compresses intermediate values, so the correctness tolerance has to allow for that (R4).
+3. **The converter changes some weights.** Following the official model code alone would give wrong results with GGUF files (R3).
 4. **Qwen's template changes the prompt after a reply, even with thinking off.** The safe place for a checkpoint is the end of the last user message (R7).
 5. **llama.cpp and Qwen's own tokenizer treat some accented text differently.** We follow Qwen's, because it is the tokenizer published with the model (R6).
 
-## R1. Baseline version
+## R1. Comparison with llama.cpp
 
-**Decision**: llama.cpp v1.2.0, which is build `b13368`, commit `7b923e60af99239b876f33c192b736623ab573cf`. Speeds use the official Windows Vulkan zip. Scores use a small program built from the same commit.
+**Decision**: not part of this spec. The pinned version, the score and speed methods and the tolerances already worked out are in [deferred-comparison.md](deferred-comparison.md).
 
-| File | SHA-256 |
-|---|---|
-| `llama-b13368-bin-win-vulkan-x64.zip` | `77549767d85ad0fa04d8c5823394baad7b24ee032e2f444b065c65d51e125a07` |
-
-**Rationale**: it is the newest versioned release rather than a nightly build (*read*, GitHub releases). The official zip is what anyone else would get. The release tools do not cover what we need for scores: `llama-debug --save-logits` writes final scores only, and `llama-perplexity` stores them in reduced precision. A small program using the public `llama.h` can save full scores for every position. It takes token ids rather than text, so both engines always read the same tokens.
-
-**Alternatives considered**: the latest nightly (no benefit, harder to refer to); reading scores through `llama-server` (top-N probabilities, not raw scores).
+**Rationale**: the maintainer wants this spec to focus on building. The consequence is stated in the spec: without the comparison, the reference is tested but not independently proven.
 
 ## R2. Model files
 
@@ -54,7 +48,7 @@ The layout was *read* from the two file headers, and the sizes and checksums fro
 | Source | Used for | Files | Version | Licence |
 |---|---|---|---|---|
 | Transformers | What to calculate | `models/qwen3_5/modeling_qwen3_5.py` | Commit `6829bfa6a398c5c0cfab26a4f652586c2a2641c2` | Apache-2.0 |
-| llama.cpp | How the file stores the weights, and a second description of the calculations | `conversion/qwen.py`, `src/models/qwen35.cpp`, `src/models/delta-net-base.cpp`, `ggml/src/ggml-cpu/ops.cpp` | The pinned build (R1) | MIT |
+| llama.cpp | How the file stores the weights, and a second description of the calculations. Read only, never run here | `conversion/qwen.py`, `src/models/qwen35.cpp`, `src/models/delta-net-base.cpp`, `ggml/src/ggml-cpu/ops.cpp` | Build `b13368`, commit `7b923e60af99239b876f33c192b736623ab573cf` | MIT |
 
 The comparison was made by reading the code (*read*), not by running the official version. We write our own code. Any adapted code credits its source beside it and keeps the licence notice.
 
@@ -68,11 +62,11 @@ The comparison was made by reading the code (*read*), not by running the officia
 
 The reordering happens only when the head counts differ, so it affects the 9B and not the 2B. The tiny test model uses the same head layout as the 9B, so it covers this (R2).
 
-**Alternatives considered**: llama.cpp alone (a mistake in it would be copied, and the score comparison could not show it); the official code alone (wrong results with GGUF weights).
+**Alternatives considered**: llama.cpp alone (a mistake in it would be copied without anyone noticing); the official code alone (wrong results with GGUF weights).
 
 Every layer is: normalize, attention, add, normalize, feed-forward, add. Every fourth layer uses full attention and the others use gated linear attention. A final normalization and the output layer follow.
 
-**Full attention**: the query projection is twice as wide and also carries a gate. Query and key are normalized per head, and the first 64 of 256 dimensions get a rotary position (base 10,000,000). The result is multiplied by the sigmoid of the gate before the output projection. The published position scheme has three parts, for images. For text all three are equal, so it should reduce to ordinary rotary positions. The score comparison confirms this.
+**Full attention**: the query projection is twice as wide and also carries a gate. Query and key are normalized per head, and the first 64 of 256 dimensions get a rotary position (base 10,000,000). The result is multiplied by the sigmoid of the gate before the output projection. The published position scheme has three parts, for images. For text all three are equal, so it reduces to ordinary rotary positions. A unit test checks this against the three-part formula.
 
 **Linear attention**, per token and per value head, with state `M` (128 × 128), key `k`, query `q` and value `v`:
 
@@ -102,22 +96,20 @@ With the GGUF layout, value head `i` uses key head `i mod key_heads`, and `ssm_a
 error = ‖ours − theirs‖ / ‖theirs‖
 ```
 
-| ID | Comparison | Limit at every compared position |
+| Name | Comparison | Limit at every compared position |
 |---|---|---|
-| T0 | Reference against llama.cpp CPU, tiny model with F32 weights | 0.0001 |
-| T1 | Reference against llama.cpp CPU, real Q4_K_M files | 1.5 × the largest difference between llama.cpp's own CPU and Vulkan results on the same prompts, and never above 0.05 |
-| T2 | GPU against reference | 0.01 |
-| T3 | Continuing from a checkpoint against a full reread, same backend | CPU: identical. GPU: 0.005 |
+| GPU | GPU against the reference | 0.01 |
+| Checkpoint | Continuing from a checkpoint against a full reread, same backend | CPU: identical. GPU: 0.005 |
 
 Reports also show how often the top-scoring token agrees. That is information, not a pass mark, because near-ties can flip.
 
-**Rationale**: llama.cpp's CPU path multiplies compressed weights by 8-bit versions of the intermediate values. Our reference uses full-precision values, so even a perfect reference will differ from it on real files. The baseline's own CPU-to-GPU spread shows how much difference is normal. Measuring it in the baseline phase fixes T1 before our engine is compared. The F32 tiny model does not have this effect, so T0 can be strict and catches mistakes in the calculations.
+**How the reference itself is tested**: each operation is checked against small examples with answers worked out separately from the formulas in R3, and the three weight changes have their own tests. The scores of the tiny models are also saved, so that a later change cannot alter them unnoticed. Saved scores show that nothing changed, not that they are right.
 
-**Status**: T0, T2, T3 and the two T1 factors are our starting values, not measured ones. Under the constitution, they can only be loosened with an explanation of where the difference comes from. If T1 reaches its 0.05 cap, we investigate before continuing.
+**Status**: both limits are our starting values, not measured ones. Under the constitution, they can only be loosened with an explanation of where the difference comes from.
 
-**Compared positions**: all positions for prompts up to 512 tokens, and the last 64 for the long prompt. The long prompt is compared with the reference on the 2B only.
+**Compared positions**: all positions for prompts up to 512 tokens, and the last 64 for the long prompt. The long prompt is compared on the 2B only, because the reference is slow.
 
-**Alternatives considered**: comparing generated text (forbidden by the constitution); a fixed 0.2%, which another project used (no evidence that it suits compressed files).
+**Alternatives considered**: judging generated text (forbidden by the constitution).
 
 ## R5. GPU approach
 
@@ -129,7 +121,7 @@ Reports also show how often the top-scoring token agrees. That is information, n
 | Two multiply paths | Matrix × matrix for reading prompts, matrix × vector for generation |
 | Compressed weights | Unpacked inside the shader. They are uploaded as stored in the file |
 | Number formats | F16 for matrix work and the attention cache, F32 for linear attention state, normalization and final scores |
-| Prompt batches | Up to 512 tokens, also the baseline's default |
+| Prompt batches | Up to 512 tokens |
 | Submission | One per generated token. Commands are recorded once and reused, with positions and counts read from a small buffer |
 | Choosing the token | On the CPU. The scores are about 1 MB per token. Move it to the GPU only if profiling shows a need |
 
@@ -137,7 +129,7 @@ Reports also show how often the top-scoring token agrees. That is information, n
 
 **Rationale**: `ash` 0.38 includes both extensions we need (*read*, crate source). The matrix × vector path does not need matrix hardware, because generation is mostly limited by memory speed.
 
-**Known risk**: llama.cpp also has shaders for NVIDIA's `VK_NV_cooperative_matrix2`, which `ash` 0.38 does not include. Part of the baseline's prompt speed may come from it. Our target is 0.5x, so we start with the cross-vendor extension and look at NVIDIA's only if profiling points to it.
+**Left for later**: NVIDIA's own extension, `VK_NV_cooperative_matrix2`, may be faster, but `ash` 0.38 does not include it. We start with the cross-vendor one.
 
 **Windows limit**: a GPU job that runs for about 2 seconds can trigger a driver reset. Work is submitted per prompt batch, which also gives regular points for cancelling.
 
@@ -166,21 +158,23 @@ The recipe has to be in our code because these GGUF files name the tokenizer but
 **The `qwen35` recipe**: NFC normalization, then the split pattern from `tokenizer.json`, then byte-level BPE. No start token is added.
 
 - **Same vocabulary**: all 248,070 tokens in `tokenizer.json` have the same ids in both model files, and the merges are identical (*measured*). The files add 7 audio control tokens and 243 unused placeholders.
-- **Difference from llama.cpp**: llama.cpp has no NFC step for this model (*read*). It affects only text that NFC changes, such as "e" followed by a separate accent mark. Such cases are listed as known differences. A comment in llama.cpp's code plans to apply this step more widely, based on a flag in the model file. Our two files do not have that flag.
+- **Difference from llama.cpp**: llama.cpp has no NFC step for this model (*read*). It affects only text that NFC changes, such as "e" followed by a separate accent mark. This matters for the later comparison. A comment in llama.cpp's code plans to apply this step more widely, based on a flag in the model file. Our two files do not have that flag.
 - **Side effect**: the model sees the merged form, so it may write back a name that is not byte-for-byte what the caller gave. The public documentation says so.
 - **One recipe, no plugin system**: the PoC has one recipe in one module. An unknown tokenizer name is refused. A shared structure is added when a second recipe needs it.
 - **Why not one global set of steps**: Gemma 4 replaces spaces with `▁`, does no NFC, barely splits the text, uses special tokens for unknown bytes and needs a start token (*read*, its `tokenizer.json` and GGUF header). Qwen's steps would give it wrong tokens.
 
-**How it is checked**: expected tokens come from loading `tokenizer.json` itself. Because that uses the same library as our recipe, the results are also compared with llama.cpp as an independent check. Every difference must be explained by the NFC step.
+**How it is checked**: expected tokens come from loading Qwen's `tokenizer.json` itself. Our recipe uses the same library, so this checks the recipe and the vocabulary from the model file, not the library.
+
+**Formatted conversations** are checked against examples rendered once with Jinja2, the original implementation of the template language, and then committed.
 
 **Other choices**:
 
 - **Control tokens in messages**: the template produces one string, so a literal `<|im_end|>` typed by a user would look like a real marker. Message content that contains a control token is refused with an error.
-- **Thinking**: the template in both model files treats an unset `enable_thinking` as off, while Qwen's own 9B template treats it as on (*read*). The caller always passes it explicitly, and so do the baseline runs, so this difference has no effect.
+- **Thinking**: the template in both model files treats an unset `enable_thinking` as off, while Qwen's own 9B template treats it as on (*read*). The caller always passes it explicitly, so this difference has no effect.
 
 **Rationale**: version 1.0.0 of `tokenizers` came out two days ago, and its documentation describes loading from `tokenizer.json`, which a GGUF file does not contain. The 0.23 builder takes the vocabulary directly. The choice stays inside one module.
 
-**Alternatives considered**: matching llama.cpp's tokens exactly, as the PoC issue says (it skips a step the model's publisher specifies, and score checks do not need it, because both engines are given the same token ids); `tokenizers` 1.0 (revisit once settled); writing our own tokenizer (against "borrow solved problems").
+**Alternatives considered**: matching llama.cpp's tokens exactly, as the PoC issue says (it skips a step the model's publisher specifies); `tokenizers` 1.0 (revisit once settled); writing our own tokenizer (against "borrow solved problems").
 
 ## R7. Checkpoints
 
@@ -250,34 +244,28 @@ This leaves about 1.7 GiB under the limit. In this plan, "8 GB" means 8 GiB (8,1
 
 ## R11. Speed measurement
 
-**Decision**:
+**Decision**: measure Varangian alone, in tokens per second.
 
-| | Short (decides the targets) | Long (reported) |
+| | Short | Long |
 |---|---|---|
 | Prompt reading | 512 tokens | 10,240 tokens |
 | Generation | 128 tokens, empty context | 128 tokens after 10,240 |
 
-- Baseline: `llama-bench` with all layers on the GPU, flash attention on, F16 cache and 512-token batches. A run with 2,048-token batches is also recorded, so a faster baseline setting cannot go unnoticed.
-- Five runs each, alternating between the two engines. The median and the spread are reported.
-- Each report records the hardware, driver, operating system, file checksum, both versions and the command.
+- Five runs each. The median and the spread are reported.
+- Each record has the hardware, driver, operating system, file checksum, version and command.
+- These are measurements, not speed claims. The constitution requires a claim to be a ratio to llama.cpp, which the later spec provides. The cases are the same there, so the records can be reused.
 
-## R12. Early GPU speed test
+## R12. Choosing the GPU multiplication
 
-**Decision**: one Q4_K multiplication of the 9B's feed-forward size (4,096 × 12,288), as matrix × vector and as matrix × 512 columns, with and without matrix hardware. Results are checked against a plain CPU version.
+**Decision**: before the rest of the GPU backend, time one Q4_K multiplication of the 9B's feed-forward size (4,096 × 12,288), as matrix × vector and as matrix × 512 columns, with and without matrix hardware. Results are checked against a plain CPU version.
 
-**How it is read**: matrix × vector gives an effective memory speed, which caps generation. Matrix × matrix gives a cap on prompt reading. Both are compared with the measured baseline.
-
-| Projected cap | Next step |
-|---|---|
-| Above both targets | Continue to the next phase |
-| Below a target | Improve the kernel before building around it |
-| Generation still below 0.5x of the baseline | Stop and discuss before the rest of the GPU work |
+**How it is used**: it picks the default path, and it gives a rough ceiling for each speed. Later, measured speed far below that ceiling shows that time is lost elsewhere.
 
 ## R13. Tests without special hardware
 
-**Decision**: Rust code generates tiny `qwen35` files from a fixed seed: one with F32 weights, and one that uses all five types. Their expected scores are produced once with the pinned llama.cpp and committed. No weights are committed.
+**Decision**: Rust code generates tiny `qwen35` files from a fixed seed: one with F32 weights, and one that uses all five types. Scores from our reference are saved and committed to catch unintended changes. No weights are committed.
 
-**Rationale**: CI can then check the model calculations, the file reader, checkpoints and cancelling on every change, with no download, GPU or llama.cpp.
+**Rationale**: CI can then check the model calculations, the file reader, checkpoints and cancelling on every change, with no download or GPU.
 
 **CI**: Windows and Linux, running the three commands from the constitution plus a check that each compiled shader matches the recorded checksum of its source. Tests that need a GPU or a real model are `#[ignore]`d with a reason.
 
@@ -285,7 +273,6 @@ This leaves about 1.7 GiB under the limit. In this plan, "8 GB" means 8 GiB (8,1
 
 | Tool | Status on 2026-12-17 |
 |---|---|
-| Rust 1.99.1, CMake, Ninja | Present |
-| Visual Studio 2022 C++ tools | Folders present. The compiler itself was not checked |
-| Vulkan SDK (`glslc`, validation layers) | **Not found.** Needed to compile shaders and to build the score program with Vulkan |
-| Baseline zip, the two model files and Qwen's `tokenizer.json` | Not downloaded to the project's data folder |
+| Rust 1.99.1 | Present |
+| Vulkan SDK (`glslc`, validation layers) | **Not found.** Needed to compile shaders, so only from the GPU phase on |
+| The two model files and Qwen's `tokenizer.json` | Not downloaded to the project's data folder |

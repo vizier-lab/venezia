@@ -52,8 +52,8 @@ Only what Qwen3.5 needs. Each is defined by its result, not by how to compute it
 2. Backend code never sees a model name or family.
 3. No Vulkan or `ash` type appears outside `varangian-vulkan`.
 4. An unsupported operation or type makes `prepare` fail, and the error names it.
-5. A backend may combine operations internally, as long as the results stay within T2.
-6. Processing tokens in different batch sizes gives results within T3, and identical results on the CPU.
+5. A backend may combine operations internally, as long as the results stay within the GPU limit in [research R4](../research.md#r4-correctness-tolerances).
+6. Processing tokens in different batch sizes gives results within the checkpoint limit in the same section, and identical results on the CPU.
 7. A failed `run` leaves the session in the Failed state. It never returns partial scores.
 
 Model families follow the same idea: a `ModelFamily` trait covers name matching, settings, expected tensors and graph building, and each family registers in one list.

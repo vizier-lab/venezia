@@ -105,6 +105,6 @@ An independent copy in system RAM.
 
 **Rules**: model code can read the capabilities but never the backend's identity. Anything unsupported is an error when the plan is prepared, never a silent fallback.
 
-## Baseline record
+## Speed record
 
 A JSON file made by the project tools, described in [contracts/measurements.md](contracts/measurements.md).

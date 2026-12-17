@@ -6,13 +6,12 @@ These tools are for the project itself and are not published. They produce the e
 
 | Command | What it does |
 |---|---|
-| `cargo xtask fetch` | Lists the pinned baseline, model files and Qwen's `tokenizer.json` with sources and sizes. With `--accept`, downloads them to a folder outside git and checks their SHA-256 |
-| `cargo xtask baseline scores` | Builds the score program from the pinned commit and runs it |
-| `cargo xtask baseline speed` | Runs `llama-bench` with the settings in [research R11](../research.md#r11-speed-measurement) |
-| `cargo xtask compare tokens` | Compares tokens with Qwen's tokenizer, which must match, and with the baseline, where each difference must be explained by the NFC step |
-| `cargo xtask compare <T0, T1, T2 or T3>` | Compares scores and prints the worst position |
-| `cargo xtask bench` | Measures Varangian and the baseline in turn, and prints ratios |
-| `cargo xtask spike` | Runs the early GPU speed test |
+| `cargo xtask fetch` | Lists the pinned model files and Qwen's `tokenizer.json` with sources and sizes. With `--accept`, downloads them to a folder outside git and checks their SHA-256 |
+| `cargo xtask compare tokens` | Compares tokens with Qwen's tokenizer, and formatted conversations with the committed examples |
+| `cargo xtask compare gpu` | Compares GPU scores with the reference and prints the worst position |
+| `cargo xtask compare checkpoint` | Compares continuing from a checkpoint with a full reread |
+| `cargo xtask bench` | Measures Varangian's speed in the cases of [research R11](../research.md#r11-speed-measurement) |
+| `cargo xtask kernels` | Times the GPU multiplication with and without matrix hardware |
 | `cargo xtask shaders` | Rebuilds the shaders. With `--check`, compares them with their recorded checksums |
 
 Every command takes an optional `--data <folder>` for the downloaded files. Each one exits with an error code if a check fails or an input is missing.
@@ -35,10 +34,9 @@ It uses only the public interface. The memory limit applies to GPU memory or RAM
 | `machine` | GPU, driver, CPU, RAM, operating system |
 | `model` | File name and SHA-256 |
 | `varangian` | Version, commit and whether there were uncommitted changes |
-| `baseline` | Version, commit and settings |
-| `cases[]` | Case name, all runs, median and spread for both engines, and the ratio |
+| `cases[]` | Case name, all runs in tokens per second, median and spread |
 
-No ratio is given if the model checksum, context or machine differs between the two sides.
+The format leaves room for a second engine, so the later comparison can reuse it.
 
 ## Score file (binary)
 
@@ -48,10 +46,10 @@ A short header (format version, vocabulary size, number of positions, model chec
 
 `docs/reports/001-poc.md` contains:
 
-1. The decision and the reasons for it
-2. Every success criterion with its target, its result, and whether it was met
-3. Short and long speed ratios
-4. Where the time goes, if a speed target was missed, and the known token differences from the baseline
-5. Memory: estimated, real, and how much room is left on an 8 GB card
-6. Commands, versions, hardware and checksums
-7. What was not tested: AMD, Intel, a GPU on Linux, and a real 8 GB card
+1. What works, and what does not
+2. Every success criterion with its result
+3. Short and long speeds, and where the time goes
+4. Memory: estimated, real, and how much room is left on an 8 GB card
+5. Commands, versions, hardware and checksums
+6. What was not tested: AMD, Intel, a GPU on Linux, and a real 8 GB card
+7. What is still unproven until the comparison with llama.cpp is done
