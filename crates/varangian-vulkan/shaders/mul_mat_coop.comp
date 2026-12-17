@@ -6,6 +6,7 @@
 #pragma use_vulkan_memory_model
 #include "common.glsl"
 #include "unpack.glsl"
+#define SPLIT
 #include "tile.glsl"
 
 // The size of one hardware multiplication: M x K times K x N.
@@ -20,12 +21,18 @@ const uint EACH = (TILES + SUBGROUPS - 1) / SUBGROUPS;
 // outside the output.
 shared float edge[SUBGROUPS * M * N];
 
+#define Sum coopmat<float, gl_ScopeSubgroup, M, N, gl_MatrixUseAccumulator>
+#define Left coopmat<float16_t, gl_ScopeSubgroup, M, K, gl_MatrixUseA>
+#define Right coopmat<float16_t, gl_ScopeSubgroup, K, N, gl_MatrixUseB>
+
 void main() {
     uint first_row = gl_WorkGroupID.x * ROWS;
     uint first_token = gl_WorkGroupID.y * TOKENS;
-    coopmat<float, gl_ScopeSubgroup, M, N, gl_MatrixUseAccumulator> sum[EACH];
+    Sum sum[EACH];
+    Sum rest[EACH];
     [[unroll]] for (uint i = 0; i < EACH; i++) {
-        sum[i] = coopmat<float, gl_ScopeSubgroup, M, N, gl_MatrixUseAccumulator>(0.0);
+        sum[i] = Sum(0.0);
+        rest[i] = Sum(0.0);
     }
     for (uint col = 0; col < cols; col += DEPTH) {
         load(first_row, first_token, col);
@@ -36,17 +43,30 @@ void main() {
                 uint row = tile % (ROWS / M) * M;
                 uint token = tile / (ROWS / M) * N;
                 [[unroll]] for (uint k = 0; k < DEPTH; k += K) {
-                    coopmat<float16_t, gl_ScopeSubgroup, M, K, gl_MatrixUseA> left;
-                    coopmat<float16_t, gl_ScopeSubgroup, K, N, gl_MatrixUseB> right;
-                    coopMatLoad(left, a, (row * DEPTH + k) / 4, DEPTH / 4,
+                    uint l = (row * DEPTH + k) / 4;
+                    uint r = (token * DEPTH + k) / 4;
+                    Left left, left_rest;
+                    Right right, right_rest;
+                    coopMatLoad(left, a, l, DEPTH / 4, gl_CooperativeMatrixLayoutRowMajor);
+                    coopMatLoad(left_rest, a_rest, l, DEPTH / 4,
                                 gl_CooperativeMatrixLayoutRowMajor);
-                    coopMatLoad(right, b, (token * DEPTH + k) / 4, DEPTH / 4,
+                    coopMatLoad(right, b, r, DEPTH / 4, gl_CooperativeMatrixLayoutColumnMajor);
+                    coopMatLoad(right_rest, b_rest, r, DEPTH / 4,
                                 gl_CooperativeMatrixLayoutColumnMajor);
-                    sum[i] = coopMatMulAdd(left, right, sum[i]);
+                    // Added up outside of the multiplication, because the
+                    // hardware's own sum loses digits. The rests can afford
+                    // that.
+                    sum[i] = sum[i] + coopMatMulAdd(left, right, Sum(0.0));
+                    // The product of both rests is too small to matter.
+                    rest[i] = coopMatMulAdd(left, right_rest, rest[i]);
+                    rest[i] = coopMatMulAdd(left_rest, right, rest[i]);
                 }
             }
         }
         barrier();
+    }
+    [[unroll]] for (uint i = 0; i < EACH; i++) {
+        sum[i] = sum[i] + rest[i] * (1.0 / REST);
     }
     for (uint i = 0; i < EACH; i++) {
         uint tile = i * SUBGROUPS + gl_SubgroupID;

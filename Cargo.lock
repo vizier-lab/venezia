@@ -1373,10 +1373,17 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "sysinfo",
  "tempfile",
+ "testkit",
  "tokenizers",
  "toml",
  "varangian",
+ "varangian-core",
+ "varangian-cpu",
+ "varangian-gguf",
+ "varangian-models",
+ "varangian-vulkan",
 ]
 
 [[package]]

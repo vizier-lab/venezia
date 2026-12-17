@@ -31,6 +31,8 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked
       - run: cargo clippy --workspace --all-targets --all-features --locked
+      # Compares checksums only. Compiling needs the Vulkan SDK.
+      - run: cargo run --locked -p xtask -- shaders --check
       # Tests that need a GPU or a real model are listed as ignored.
       - run: cargo test --workspace --locked
       - run: cargo test --workspace --all-features --locked

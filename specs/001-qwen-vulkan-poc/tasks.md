@@ -99,7 +99,7 @@
 
 - [X] T037 [US1] Implement `cargo xtask compare tokens` in `xtask/src/compare.rs`: tokens against Qwen's `tokenizer.json`, and conversations against the examples from T012
 - [X] T038 [US1] (test machine, needs the maintainer) Approve and run `cargo xtask fetch --accept` (about 7 GB)
-- [ ] T039 [US1] (test machine) Run `compare tokens`, then chat with the 2B on the CPU. Check that the 9B also loads and gives a short reply. Record both in `docs/reports/001-correctness.md`
+- [X] T039 [US1] (test machine) Run `compare tokens`, then chat with the 2B on the CPU. Check that the 9B also loads and gives a short reply. Record both in `docs/reports/001-correctness.md`
 
 **Checkpoint**: the library works end to end without a GPU
 
@@ -119,7 +119,7 @@
 - [X] T043 [P] [US2] Write the Q4_K matrix × vector shader in `crates/varangian-vulkan/shaders/mul_vec_q4k.comp`
 - [X] T044 [P] [US2] Write the Q4_K matrix × matrix shader with shared memory in `crates/varangian-vulkan/shaders/mul_mat_q4k_shared.comp`
 - [X] T045 [P] [US2] Write the Q4_K matrix × matrix shader with cooperative matrix in `crates/varangian-vulkan/shaders/mul_mat_q4k_coop.comp`
-- [ ] T046 [US2] Implement `cargo xtask kernels` in `xtask/src/kernels.rs`: run the three shaders on a generated 4,096 × 12,288 Q4_K matrix, check the results against the plain unpacking from T008, and time them with GPU timestamps
+- [X] T046 [US2] Implement `cargo xtask kernels` in `xtask/src/kernels.rs`: run the three shaders on a generated 4,096 × 12,288 Q4_K matrix, check the results against the plain unpacking from T008, and time them with GPU timestamps
 - [ ] T047 [US2] (test machine) Run it, and record the times, the rough ceilings and the chosen default path in `docs/reports/001-speed.md`
 
 ### Backend
@@ -136,8 +136,8 @@
 
 ### Real files and speed
 
-- [ ] T057 [US2] Implement the score file format and the error measure from R4 in `xtask/src/scores.rs`, refusing comparisons with different checksums, with unit tests. Write the two limits in `xtask/tolerances.toml`, and add `compare gpu` to `xtask/src/compare.rs`
-- [ ] T058 [US2] (test machine) Run `compare gpu` on the 2B and then the 9B, and add the results to `docs/reports/001-correctness.md`
+- [X] T057 [US2] Implement the score file format and the error measure from R4 in `xtask/src/scores.rs`, refusing comparisons with different checksums, with unit tests. Write the two limits in `xtask/tolerances.toml`, and add `compare gpu` to `xtask/src/compare.rs`
+- [X] T058 [US2] (test machine) Run `compare gpu` on the 2B and then the 9B, and add the results to `docs/reports/001-correctness.md`
 - [X] T059 [P] [US2] Add per-operation GPU timings, off by default, in `crates/varangian-vulkan/src/profile.rs`
 - [ ] T060 [P] [US2] Implement `cargo xtask bench` in `xtask/src/bench.rs`: five runs of each case in R11, with median and spread, saved as the speed record in `contracts/measurements.md`
 - [ ] T061 [US2] (test machine) Measure and profile the 9B, then fix only large, clear losses in `crates/varangian-vulkan/`, one change at a time. Keep a change only if it measurably helps and `compare gpu` still passes. Record before and after, and where the time goes, in `docs/reports/001-speed.md`

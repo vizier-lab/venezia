@@ -1,0 +1,9 @@
+# The largest allowed error of a row of scores, as defined in `scores.rs`.
+# A limit may only be raised together with an explanation of the difference.
+
+# The GPU against the CPU reference. Set before the first comparison.
+gpu = 0.01
+
+# Continuing from a checkpoint against reading everything again, on the same
+# GPU. On the CPU they must be identical. Set before the first comparison.
+checkpoint = 0.005

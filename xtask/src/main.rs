@@ -1,8 +1,12 @@
 //! Project tools. See `specs/001-qwen-vulkan-poc/contracts/measurements.md`.
 
+mod bench;
 mod compare;
+mod engine;
 mod fetch;
+mod kernels;
 mod pins;
+mod scores;
 mod shaders;
 
 use std::path::PathBuf;
@@ -16,6 +20,11 @@ Usage: cargo xtask <command> [--data <folder>]
 
   fetch [--accept]      List the pinned downloads. With --accept, download and check them
   compare tokens        Compare tokens with Qwen's own tokenizer file
+  compare gpu           Compare the GPU's scores with the CPU reference
+  compare checkpoint    Compare continuing from a checkpoint with a full reread
+  bench [--out <file>]  Measure the speed on the GPU, and save a record of it
+  bench --profile       Show where the time goes on the GPU
+  kernels               Time the GPU's matrix multiplication on its own
   shaders [--check]     Compile the shaders. With --check, only see if they are up to date
 
 Commands that use a model take --model <part of its name>, such as 2B.
@@ -72,12 +81,29 @@ fn run() -> Result {
             no_more(&args)?;
             shaders::run(check)
         }
+        "kernels" => {
+            no_more(&args)?;
+            kernels::run()
+        }
+        "bench" => {
+            let only = take_value(&mut args, "--model")?;
+            let out = take_value(&mut args, "--out")?.map(PathBuf::from);
+            let profile = take_flag(&mut args, "--profile");
+            no_more(&args)?;
+            if profile {
+                bench::profile(&data, only.as_deref())
+            } else {
+                bench::run(&data, only.as_deref(), out)
+            }
+        }
         "compare" => {
             let only = take_value(&mut args, "--model")?;
             let what = if args.is_empty() { String::new() } else { args.remove(0) };
             no_more(&args)?;
             match what.as_str() {
                 "tokens" => compare::tokens(&data, only.as_deref()),
+                "gpu" => compare::gpu(&data, only.as_deref()),
+                "checkpoint" => compare::checkpoint(&data, only.as_deref()),
                 _ => Err(format!("cannot compare {what:?}\n\n{USAGE}").into()),
             }
         }

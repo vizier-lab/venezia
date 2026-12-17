@@ -12,8 +12,15 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 tokenizers.workspace = true
+testkit.workspace = true
 toml.workspace = true
+sysinfo.workspace = true
 varangian = { workspace = true, features = ["cpu", "vulkan"] }
+varangian-core.workspace = true
+varangian-cpu.workspace = true
+varangian-gguf.workspace = true
+varangian-models.workspace = true
+varangian-vulkan.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

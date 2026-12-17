@@ -25,6 +25,7 @@ pub struct Gpu {
     _entry: ash::Entry,
     physical: vk::PhysicalDevice,
     pub name: String,
+    pub driver: String,
     pub family: u32,
     queue: Mutex<vk::Queue>,
     pub subgroup_size: u32,
@@ -270,8 +271,11 @@ impl Gpu {
 
             let mut v11 = vk::PhysicalDeviceVulkan11Properties::default();
             let mut v13 = vk::PhysicalDeviceVulkan13Properties::default();
-            let mut properties =
-                vk::PhysicalDeviceProperties2::default().push_next(&mut v11).push_next(&mut v13);
+            let mut v12 = vk::PhysicalDeviceVulkan12Properties::default();
+            let mut properties = vk::PhysicalDeviceProperties2::default()
+                .push_next(&mut v11)
+                .push_next(&mut v12)
+                .push_next(&mut v13);
             instance.get_physical_device_properties2(physical, &mut properties);
             let clock_step = properties.properties.limits.timestamp_period;
             let sets_subgroup_size =
@@ -279,6 +283,12 @@ impl Gpu {
             let subgroup_size = v11.subgroup_size;
             let max_allocation = v11.max_memory_allocation_size.min(v13.max_buffer_size);
             let memory = instance.get_physical_device_memory_properties(physical);
+            let text = |t: Option<&CStr>| t.unwrap_or_default().to_string_lossy().into_owned();
+            let driver = format!(
+                "{} {}",
+                text(v12.driver_name_as_c_str().ok()),
+                text(v12.driver_info_as_c_str().ok())
+            );
             tracing::debug!(name, ?matrix, subgroup_size, "opened a GPU");
             Ok(Self {
                 device,
@@ -286,6 +296,7 @@ impl Gpu {
                 _entry: entry,
                 physical,
                 name,
+                driver,
                 family: family as u32,
                 queue: Mutex::new(queue),
                 subgroup_size,

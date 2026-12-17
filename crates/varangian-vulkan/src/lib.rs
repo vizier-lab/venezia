@@ -97,6 +97,11 @@ impl VulkanBackend {
         self.gpu.memory_state().used
     }
 
+    /// The driver's name and version.
+    pub fn driver(&self) -> &str {
+        &self.gpu.driver
+    }
+
     /// Whether matrix hardware is used.
     pub fn has_matrix_hardware(&self) -> bool {
         self.gpu.matrix.is_some() && self.testing.matrix == MatrixPath::Best

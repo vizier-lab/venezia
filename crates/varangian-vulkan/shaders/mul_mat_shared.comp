@@ -18,8 +18,8 @@ void main() {
         for (uint i = 0; i < DEPTH / 4; i++) {
             mat4 left, right;
             [[unroll]] for (uint j = 0; j < 4; j++) {
-                left[j] = vec4(a[(row + j) * (DEPTH / 4) + i]);
-                right[j] = vec4(b[(token + j) * (DEPTH / 4) + i]);
+                left[j] = a[(row + j) * (DEPTH / 4) + i];
+                right[j] = b[(token + j) * (DEPTH / 4) + i];
             }
             // Column t of the product holds the results of token t.
             piece += transpose(left) * right;
