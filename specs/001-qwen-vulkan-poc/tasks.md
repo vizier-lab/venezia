@@ -184,9 +184,9 @@
 - [X] T073 [P] Write doc comments with compiling examples for every public item in `crates/varangian/src/lib.rs` and the files it exports, including the note about accent marks, and turn on the `missing_docs` lint
 - [X] T074 [P] Write `README.md`: what it is, its PoC status, how to use it from source, and what has not been tested or proven
 - [X] T075 Check the host rules in `crates/`: no network, environment, global state, `println!`, `unwrap` or `expect` outside tests, no prompt text in logs, and a `// SAFETY:` comment on every `unsafe` block. Fix what is found
-- [ ] T076 (test machine) Follow `specs/001-qwen-vulkan-poc/quickstart.md` from the start on a clean checkout of the final commit. Fix any step that does not work as written, and save the speed records in `docs/reports/data/`
-- [ ] T077 (test machine) Repeat the speed run from the written commands alone, and record in `docs/reports/001-poc.md` whether the speeds are within 10%
-- [ ] T078 Write `docs/reports/001-poc.md` with the seven parts listed in `contracts/measurements.md`. It must not claim that the results are proven correct or fast
+- [X] T076 (test machine) Follow `specs/001-qwen-vulkan-poc/quickstart.md` from the start on a clean checkout of the final commit. Fix any step that does not work as written, and save the speed records in `docs/reports/data/`
+- [X] T077 (test machine) Repeat the speed run from the written commands alone, and record in `docs/reports/001-poc.md` whether the speeds are within 10%
+- [X] T078 Write `docs/reports/001-poc.md` with the seven parts listed in `contracts/measurements.md`. It must not claim that the results are proven correct or fast
 
 ---
 

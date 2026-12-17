@@ -15,6 +15,26 @@ Measured on 2026-12-17 on the test machine: RTX 4070 SUPER (driver 617.42), Ryze
 
 The records are [`data/001-speed-before.json`](data/001-speed-before.json) and [`data/001-speed.json`](data/001-speed.json). Writing always takes the token with the highest score.
 
+## Repeating it
+
+The same command, six more times, on the same code for the GPU. Medians in tokens per second.
+
+| Run | Prompt of 512 | Prompt of 10,240 | Writing from the start | Writing after 10,240 |
+|---|---|---|---|---|
+| Recorded | 645 | 604 | 34.0 | 25.3 |
+| 1 | 617 | 575 | 33.3 | 22.9 |
+| 2 | 625 | 588 | 33.8 | 24.9 |
+| 3 | 627 | 589 | 33.8 | 25.0 |
+| 4 | 626 | 588 | 35.9 | 26.3 |
+| 5 | 610 | 572 | 31.4 | **20.8** |
+| 6 | 627 | 585 | 33.3 | 24.6 |
+
+Prompt reading was always 3 to 5% slower than recorded, so the recorded run was a good one. All medians are within 10%, except writing after 10,240 tokens in run 5, which was 18% slower. Runs 1, 5 and 6 also had single results up to 19% apart.
+
+**The cause was not found.** The GPU's clock fell by about 3% when it reached its power limit in run 6, which is too little. A browser was open and used the GPU a little during the repeats, although the instructions say to close such programs. Whether that is the cause was not tested.
+
+The records of runs 2 to 6 are in [`data/`](data/). The file of run 1 was not kept.
+
 ## One matrix multiplication
 
 `cargo xtask kernels`: 4,096 × 12,288 weights in Q4_K, the feed-forward size of the 9B, median of 20 runs.

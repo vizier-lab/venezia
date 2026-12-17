@@ -18,8 +18,8 @@ The question was "What is the capital of France? Answer in one short sentence." 
 
 | | Needs | Reply started after | Written |
 |---|---|---|---|
-| 2B | 1254 MiB | 0.96 s | 4.8 tokens per second |
-| 9B | 5513 MiB | 3.27 s | 1.6 tokens per second |
+| 2B | 1,404 MiB | 0.87 s | 5.3 tokens per second |
+| 9B | 5,663 MiB | 3.27 s | 1.7 tokens per second |
 
 ## GPU against the CPU reference
 

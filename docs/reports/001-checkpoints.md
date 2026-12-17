@@ -18,6 +18,6 @@ The times are the slowest of five, and include going back. On the CPU, the score
 
 ## The one-second target
 
-**Met, with little room**: continuing from a checkpoint with 500 new tokens takes 0.96 s.
+**Not reliably met.** Continuing from a checkpoint with 500 new tokens was measured seven times, and the slowest of five starts took 0.96, 0.97, 0.99, 0.99, 1.00, 1.01 and 1.01 s. The target is under one second, so two of the seven runs missed it.
 
-**Not met by the example chat program with messages that long.** After 9,468 tokens, a message with 470 new tokens took 1.22 s. The program also saves the next checkpoint before it replies, reads the text around the message separately, and shows the first text only after the token is read. Shorter messages were below a second: 126 new tokens took 0.81 s.
+**Missed by the example chat program with messages that long.** After 9,468 tokens, a message with 470 new tokens took 1.22 to 1.25 s. The program also saves the next checkpoint before it replies, reads the text around the message separately, and shows the first text only after the token is read. Shorter messages were below a second: 126 new tokens took 0.81 s.

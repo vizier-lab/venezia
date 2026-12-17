@@ -220,6 +220,7 @@ This leaves about 1.7 GiB under the limit. In this plan, "8 GB" means 8 GiB (8,1
 - The need is compared with the caller's limit and with the RAM that is available now, and the smaller one counts. RAM that the system can free at once, such as file cache, counts as available. Swap space does not.
 - Available RAM is read with `sysinfo`, using only its `system` feature. It is MIT-licensed and keeps `unsafe` system calls out of our code.
 - The 9B with a 16,384-token context needs about 5.8 GiB plus working space (*estimate*).
+- The tokenizer and the file's header are in RAM too, so they are part of the estimate and of the limit. The PoC first left them out, and used 97 MiB too much ([report](../../docs/reports/001-memory.md)).
 - The check is a snapshot. Another program can still take the memory afterwards, so a failed allocation also returns an error.
 
 **Alternatives considered**: `gpu-allocator` (solves changing allocations, which we do not have); keeping the input embedding in RAM (saves 0.53 GiB but is not needed to fit); calling the operating system directly for free RAM (needs `unsafe` code per system).
