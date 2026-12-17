@@ -1,0 +1,15 @@
+[package]
+name = "varangian-core"
+description = "Shared types, the model graph and the backend boundary of Varangian"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+half.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

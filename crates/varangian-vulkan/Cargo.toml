@@ -1,0 +1,18 @@
+[package]
+name = "varangian-vulkan"
+description = "The Vulkan backend of Varangian"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ash.workspace = true
+bytemuck.workspace = true
+half.workspace = true
+tracing.workspace = true
+varangian-core.workspace = true
+
+[lints]
+workspace = true

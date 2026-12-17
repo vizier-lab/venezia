@@ -1,0 +1,14 @@
+[package]
+name = "varangian-models"
+description = "Model families supported by Varangian"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+varangian-core.workspace = true
+
+[lints]
+workspace = true

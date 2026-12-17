@@ -1,0 +1,20 @@
+[package]
+name = "varangian-cpu"
+description = "The plain CPU reference backend of Varangian"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+half.workspace = true
+rayon.workspace = true
+sysinfo.workspace = true
+varangian-core.workspace = true
+
+[dev-dependencies]
+testkit.workspace = true
+
+[lints]
+workspace = true

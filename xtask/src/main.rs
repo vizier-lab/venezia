@@ -1,0 +1,76 @@
+//! Project tools. See `specs/001-qwen-vulkan-poc/contracts/measurements.md`.
+
+mod fetch;
+mod pins;
+
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+/// Errors only reach the terminal here, so a message is enough.
+type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+const USAGE: &str = "\
+Usage: cargo xtask <command> [--data <folder>]
+
+  fetch [--accept]      List the pinned downloads. With --accept, download and check them
+
+The data folder is .data in the repository unless --data is given.";
+
+/// The repository root, so commands work from any folder inside it.
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
+}
+
+/// Removes `name` from the arguments and says whether it was there.
+fn take_flag(args: &mut Vec<String>, name: &str) -> bool {
+    let before = args.len();
+    args.retain(|a| a != name);
+    args.len() != before
+}
+
+/// Removes `name` and its value from the arguments.
+fn take_value(args: &mut Vec<String>, name: &str) -> Result<Option<String>> {
+    let Some(at) = args.iter().position(|a| a == name) else {
+        return Ok(None);
+    };
+    if at + 1 >= args.len() {
+        return Err(format!("{name} needs a value").into());
+    }
+    let value = args.remove(at + 1);
+    args.remove(at);
+    Ok(Some(value))
+}
+
+fn no_more(args: &[String]) -> Result {
+    match args.first() {
+        Some(a) => Err(format!("unexpected argument {a:?}\n\n{USAGE}").into()),
+        None => Ok(()),
+    }
+}
+
+fn run() -> Result {
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let data = take_value(&mut args, "--data")?.map_or_else(|| root().join(".data"), PathBuf::from);
+    if args.is_empty() {
+        return Err(USAGE.into());
+    }
+    let command = args.remove(0);
+    match command.as_str() {
+        "fetch" => {
+            let accept = take_flag(&mut args, "--accept");
+            no_more(&args)?;
+            fetch::run(&data, accept)
+        }
+        _ => Err(format!("unknown command {command:?}\n\n{USAGE}").into()),
+    }
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}

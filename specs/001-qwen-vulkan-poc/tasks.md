@@ -21,11 +21,11 @@
 
 **Purpose**: a workspace that builds, and pinned downloads
 
-- [ ] T001 Create the workspace in `Cargo.toml` with members `crates/varangian-core`, `crates/varangian-gguf`, `crates/varangian-cpu`, `crates/varangian-vulkan`, `crates/varangian-models`, `crates/varangian`, `xtask` and `testkit` (the last two with `publish = false`), each with a `Cargo.toml` and a `src/lib.rs` or `src/main.rs`. Set edition 2024, `rust-version = "1.99"`, licence, shared versions and shared dependency versions in the root. Give `crates/varangian` the features `cpu` (default) and `vulkan`
-- [ ] T002 [P] Add the MIT licence text in `LICENSE`
-- [ ] T003 [P] Add the `cargo xtask` alias in `.cargo/config.toml`, and ignore `target/` and the default data folder `.data/` in `.gitignore`
-- [ ] T004 [P] Add CI for Windows and Linux in `.github/workflows/ci.yml`: the three commands from the constitution, a clippy and test run with `--all-features`, and a step that fails if `cargo tree -p varangian --all-features` contains another inference engine or an HTTP client
-- [ ] T005 Write the pins in `xtask/pins.toml` (URL, size and SHA-256 of both model files and Qwen's `tokenizer.json`, from R2 and R6), and implement `cargo xtask fetch [--accept] [--data <folder>]` in `xtask/src/fetch.rs` with command parsing in `xtask/src/main.rs`. Without `--accept` it only lists
+- [X] T001 Create the workspace in `Cargo.toml` with members `crates/varangian-core`, `crates/varangian-gguf`, `crates/varangian-cpu`, `crates/varangian-vulkan`, `crates/varangian-models`, `crates/varangian`, `xtask` and `testkit` (the last two with `publish = false`), each with a `Cargo.toml` and a `src/lib.rs` or `src/main.rs`. Set edition 2024, `rust-version = "1.99"`, licence, shared versions and shared dependency versions in the root. Give `crates/varangian` the features `cpu` (default) and `vulkan`
+- [X] T002 [P] Add the MIT licence text in `LICENSE`
+- [X] T003 [P] Add the `cargo xtask` alias in `.cargo/config.toml`, and ignore `target/` and the default data folder `.data/` in `.gitignore`
+- [X] T004 [P] Add CI for Windows and Linux in `.github/workflows/ci.yml`: the three commands from the constitution, a clippy and test run with `--all-features`, and a step that fails if `cargo tree -p varangian --all-features` contains another inference engine or an HTTP client
+- [X] T005 Write the pins in `xtask/pins.toml` (URL, size and SHA-256 of both model files and Qwen's `tokenizer.json`, from R2 and R6), and implement `cargo xtask fetch [--accept] [--data <folder>]` in `xtask/src/fetch.rs` with command parsing in `xtask/src/main.rs`. Without `--accept` it only lists
 
 **Checkpoint**: CI passes on the new workspace
 
