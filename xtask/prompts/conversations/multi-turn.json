@@ -1,0 +1,26 @@
+[
+  {
+    "role": "system",
+    "content": "You are a patient cooking teacher.  "
+  },
+  {
+    "role": "user",
+    "content": "How long do I boil an egg?"
+  },
+  {
+    "role": "assistant",
+    "content": "<think>\nSoft or hard? Give both.\n</think>\n\nSix minutes for soft, ten for hard."
+  },
+  {
+    "role": "user",
+    "content": "And at high altitude?"
+  },
+  {
+    "role": "assistant",
+    "content": "Add a minute or two, because water boils at a lower temperature there."
+  },
+  {
+    "role": "user",
+    "content": "  Thanks! Why does that matter?\n"
+  }
+]

@@ -1,0 +1,5 @@
+ leading, trailing 
+
+
+	Tabs	and no-break  double   triple    
+windows line

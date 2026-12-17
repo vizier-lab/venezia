@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "Terjemahkan ke bahasa Inggris: \"Pagi ini hujan turun.\""
+  },
+  {
+    "role": "assistant",
+    "content": "\"It rained this morning.\""
+  },
+  {
+    "role": "user",
+    "content": "日本語でもお願いします。"
+  }
+]

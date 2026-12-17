@@ -35,10 +35,10 @@
 
 **Purpose**: what more than one story needs
 
-- [ ] T006 [P] Define the library's `Error` type and `Result` in `crates/varangian-core/src/error.rs` with the kinds listed in `contracts/public-api.md`. No kind may carry prompt or reply text
-- [ ] T007 Define the tensor types F32, Q4_K, Q5_K, Q6_K and Q8_0 in `crates/varangian-core/src/dtype.rs`, with block sizes and overflow-safe byte-size calculation, and unit tests for overflow and partial blocks
-- [ ] T008 Implement unpacking of a row of each type to F32 in `crates/varangian-core/src/quant.rs`, crediting llama.cpp where a block layout comes from it, with unit tests on hand-computed blocks
-- [ ] T009 [P] Write the test texts and conversations in `xtask/prompts/`: short chat, multi-turn chat, code, non-English text, emoji, text with separate accent marks, and one prompt of at least 10,240 tokens. Use text we wrote or that is in the public domain
+- [X] T006 [P] Define the library's `Error` type and `Result` in `crates/varangian-core/src/error.rs` with the kinds listed in `contracts/public-api.md`. No kind may carry prompt or reply text
+- [X] T007 Define the tensor types F32, Q4_K, Q5_K, Q6_K and Q8_0 in `crates/varangian-core/src/dtype.rs`, with block sizes and overflow-safe byte-size calculation, and unit tests for overflow and partial blocks
+- [X] T008 Implement unpacking of a row of each type to F32 in `crates/varangian-core/src/quant.rs`, crediting llama.cpp where a block layout comes from it, with unit tests on hand-computed blocks
+- [X] T009 [P] Write the test texts and conversations in `xtask/prompts/`: short chat, multi-turn chat, code, non-English text, emoji, text with separate accent marks, and one prompt of at least 10,240 tokens. Use text we wrote or that is in the public domain
 
 **Checkpoint**: shared types and test texts are ready
 
