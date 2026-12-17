@@ -36,7 +36,7 @@ Proposed limits, with the measure from [research R4](research.md#r4-correctness-
 | Reference against llama.cpp CPU, tiny model with F32 weights | 0.0001 |
 | Reference against llama.cpp CPU, real Q4_K_M files | 1.5 × the largest difference between llama.cpp's own CPU and Vulkan results on the same prompts, and never above 0.05 |
 
-The second limit must be measured and written down before Varangian is compared.
+The second limit must be measured and written down before Venezia is compared.
 
 If the strict check on the tiny model fails, compare layer by layer with llama.cpp's debug output.
 

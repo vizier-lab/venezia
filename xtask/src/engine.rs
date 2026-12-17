@@ -4,8 +4,8 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use varangian_core::{Backend, Graph, Limits, Plan, StepInput, WeightId, WeightStore};
-use varangian_gguf::GgufFile;
+use venezia_core::{Backend, Graph, Limits, Plan, StepInput, WeightId, WeightStore};
+use venezia_gguf::GgufFile;
 
 use crate::Result;
 
@@ -18,7 +18,7 @@ pub struct Engine<'a> {
 impl<'a> Engine<'a> {
     pub fn load(path: &Path, backend: &'a dyn Backend) -> Result<Self> {
         let mut file = GgufFile::open(path)?;
-        let graph = varangian_models::describe(file.header())?.graph;
+        let graph = venezia_models::describe(file.header())?.graph;
         let tensors = file.header().tensors.clone();
         let mut weights = backend.allocate_weights(&graph)?;
         for (i, w) in graph.weights().iter().enumerate() {

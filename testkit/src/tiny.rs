@@ -1,7 +1,7 @@
 //! Tiny `qwen35` models with random weights, built from a fixed seed. Their
 //! text is meaningless, but every calculation is the same as in a real model.
 
-use varangian_core::DType;
+use venezia_core::DType;
 
 use crate::gguf::{GgufWriter, Value};
 use crate::random::Random;

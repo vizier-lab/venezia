@@ -8,13 +8,15 @@
 
 **Input**: User description: "let's kickstart the PoC of varangian (https://github.com/vizier-lab/varangian/issues/1), an initiative of Vizier (https://github.com/vizier-lab/vizier/issues/248). Basically an inference library that is available as Rust crates, to be used by Vizier in a later version."
 
+**Name**: the project was called Varangian until 2026-12-17, and is now Venezia.
+
 ## Overview
 
-Varangian is a library that lets a Rust program run a language model on the user's own computer, with no separate server and no network. This proof of concept (PoC) builds a working version for one model. **The output is the library,** a set of Rust crates. It is not an application.
+Venezia is a library that lets a Rust program run a language model on the user's own computer, with no separate server and no network. This proof of concept (PoC) builds a working version for one model. **The output is the library,** a set of Rust crates. It is not an application.
 
 **The demo:** a small example, included to show the library working, chats with Qwen3.5-9B on the GPU. It then answers a second message on a 10,000-token prompt without rereading that prompt.
 
-**Building comes first.** Comparing Varangian with llama.cpp, for correctness and for speed, is a separate spec that follows this one. The decision on whether Varangian is worth building further belongs there. Notes for it are kept in [deferred-comparison.md](deferred-comparison.md).
+**Building comes first.** Comparing Venezia with llama.cpp, for correctness and for speed, is a separate spec that follows this one. The decision on whether Venezia is worth building further belongs there. Notes for it are kept in [deferred-comparison.md](deferred-comparison.md).
 
 | Term | Meaning |
 |---|---|
@@ -23,13 +25,13 @@ Varangian is a library that lets a Rust program run a language model on the user
 | Prompt reading | Taking in the conversation before the reply starts |
 | Generation | Writing the reply |
 | Checkpoint | A saved copy of the model's state at one point in the conversation |
-| Reference | Varangian's own simple, slow CPU path, used to check the GPU path |
+| Reference | Venezia's own simple, slow CPU path, used to check the GPU path |
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Get correct output from a local model file (Priority: P1)
 
-A developer adds Varangian to a Rust program, gives it a model file and a conversation, and receives the reply piece by piece. Each part is tested against a known answer, not just by whether the text reads well.
+A developer adds Venezia to a Rust program, gives it a model file and a conversation, and receives the reply piece by piece. Each part is tested against a known answer, not just by whether the text reads well.
 
 **Why this priority**: It is the first version that does something useful, and it creates the reference that the GPU path is checked against.
 
@@ -37,7 +39,7 @@ A developer adds Varangian to a Rust program, gives it a model file and a conver
 
 **Acceptance Scenarios**:
 
-1. **Given** the test texts and conversations, **When** Varangian formats them and splits them into tokens, **Then** the tokens are identical to those of the model's published tokenizer, and the formatted conversations are identical to the prepared examples.
+1. **Given** the test texts and conversations, **When** Venezia formats them and splits them into tokens, **Then** the tokens are identical to those of the model's published tokenizer, and the formatted conversations are identical to the prepared examples.
 2. **Given** small inputs with answers worked out separately, **When** each calculation of the model runs, **Then** it gives those answers.
 3. **Given** a loaded model, **When** the developer asks for a reply, **Then** text arrives as it is generated and stops at the model's end marker or at the caller's length limit.
 4. **Given** a reply in progress, **When** the developer cancels it, **Then** it stops before the next token and the program keeps running.
@@ -65,7 +67,7 @@ A developer switches the library to the GPU backend and chats with Qwen3.5-9B th
 
 A developer knows which part of a conversation will stay the same. They save a checkpoint there and continue from it later, so the next reply starts almost at once instead of after the whole prompt is read again.
 
-**Why this priority**: This is the advantage Varangian expects to have for agent programs such as Vizier. It needs a correct and reasonably fast engine first.
+**Why this priority**: This is the advantage Venezia expects to have for agent programs such as Vizier. It needs a correct and reasonably fast engine first.
 
 **Independent Test**: Read a 10,000-token prompt, save a checkpoint and continue from it with a new message. Then process the same full text from the start, and compare the waiting times and the scores.
 
@@ -113,7 +115,7 @@ A developer asks how much memory a model needs at a chosen context length. If it
 **Evidence**
 
 - **FR-001**: The project MUST fix the exact model files and tokenizer file it tests with, identified well enough for someone else to obtain the same ones.
-- **FR-002**: A script MUST measure Varangian's own speed in tokens per second, for prompt reading and generation separately, at short and long context.
+- **FR-002**: A script MUST measure Venezia's own speed in tokens per second, for prompt reading and generation separately, at short and long context.
 - **FR-003**: The GPU multiplication MUST be timed with and without matrix hardware before the rest of the GPU backend is built, to choose the approach.
 - **FR-004**: Speeds MUST be recorded with the machine, model file, versions and command. They MUST be presented as measurements, not as a claim of being fast.
 - **FR-005**: The final report MUST give the results, the hardware and software versions, the commands used, what was not tested, and what is still unproven without the comparison.
@@ -203,7 +205,7 @@ The constitution requires each new model family, format, data type, backend and 
 
 **What this PoC does not prove**
 
-The reference is tested part by part, but it is not compared with another engine here. A mistake that is in both the reference and the GPU path would go unnoticed, and the text could still look fluent. Until the comparison is done, the report MUST NOT say that the results are proven correct, or that Varangian is fast or slow.
+The reference is tested part by part, but it is not compared with another engine here. A mistake that is in both the reference and the GPU path would go unnoticed, and the text could still look fluent. Until the comparison is done, the report MUST NOT say that the results are proven correct, or that Venezia is fast or slow.
 
 ## Assumptions
 

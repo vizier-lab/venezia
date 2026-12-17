@@ -1,7 +1,7 @@
 //! Repeatable numbers, the same on every system.
 
 use half::f16;
-use varangian_core::DType;
+use venezia_core::DType;
 
 /// SplitMix64, by Sebastiano Vigna (public domain).
 pub struct Random(u64);

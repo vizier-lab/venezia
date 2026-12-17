@@ -45,7 +45,7 @@ cargo xtask compare gpu
 
 **Expected**: tokens are identical to Qwen's tokenizer, and the worst score position is within the limit. Run on the 2B first, then the 9B.
 
-This does not compare Varangian with another engine. That is a separate spec.
+This does not compare Venezia with another engine. That is a separate spec.
 
 ## 4. Speed (SC-003, SC-004)
 

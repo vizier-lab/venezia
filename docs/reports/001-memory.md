@@ -29,7 +29,7 @@ With a limit of 4,096 MiB, loading is refused before any weights are read. The e
 
 ## The CPU backend
 
-The estimate covers the weights, the session, room to work in, and 150 MiB for the tokenizer, the file's header and other small things. "Allocated" counts every allocation inside the process (`crates/varangian/tests/cpu_memory.rs`). "Process" is the most private memory that Windows reported for the chat example.
+The estimate covers the weights, the session, room to work in, and 150 MiB for the tokenizer, the file's header and other small things. "Allocated" counts every allocation inside the process (`crates/venezia/tests/cpu_memory.rs`). "Process" is the most private memory that Windows reported for the chat example.
 
 | | Context | Estimate | Allocated | Process |
 |---|---|---|---|---|

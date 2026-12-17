@@ -38,7 +38,7 @@ jobs:
       - run: cargo test --workspace --all-features --locked
       - name: No other engine and no HTTP client in the library
         run: |
-          tree=$(cargo tree --locked -p varangian --all-features -e normal,build --prefix none --target all)
+          tree=$(cargo tree --locked -p venezia --all-features -e normal,build --prefix none --target all)
           if echo "$tree" | grep -iE '^(llama|ggml|candle|onnx|ort|tch|burn|mistralrs|reqwest|hyper|ureq|curl|hf-hub|attohttpc|isahc)'; then
             echo "The library must not contain another inference engine or an HTTP client."
             exit 1

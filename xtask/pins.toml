@@ -1,5 +1,5 @@
 # The shader compiler is glslc from Vulkan SDK 1.4.363.0. The exact version is in
-# crates/varangian-vulkan/shaders/compiled/record.toml.
+# crates/venezia-vulkan/shaders/compiled/record.toml.
 
 # Files the project tests with. Change one only together with its size and checksum.
 

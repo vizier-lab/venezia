@@ -1,6 +1,6 @@
 //! Writes small GGUF files.
 
-use varangian_core::DType;
+use venezia_core::DType;
 
 /// A value for the header.
 #[derive(Clone, Debug)]

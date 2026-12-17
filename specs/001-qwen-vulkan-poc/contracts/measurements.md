@@ -10,7 +10,7 @@ These tools are for the project itself and are not published. They produce the e
 | `cargo xtask compare tokens` | Compares tokens with Qwen's tokenizer, and formatted conversations with the committed examples |
 | `cargo xtask compare gpu` | Compares GPU scores with the reference and prints the worst position |
 | `cargo xtask compare checkpoint` | Compares continuing from a checkpoint with a full reread |
-| `cargo xtask bench` | With `--out <file>`, saves the record below. With `--profile`, shows where the time goes on the GPU. Measures Varangian's speed in the cases of [research R11](../research.md#r11-speed-measurement) |
+| `cargo xtask bench` | With `--out <file>`, saves the record below. With `--profile`, shows where the time goes on the GPU. Measures Venezia's speed in the cases of [research R11](../research.md#r11-speed-measurement) |
 | `cargo xtask memory` | Compares the memory estimate with the use that the GPU's driver reports |
 | `cargo xtask kernels` | Times the GPU multiplication with and without matrix hardware |
 | `cargo xtask shaders` | Rebuilds the shaders. With `--check`, compares them with their recorded checksums |
@@ -34,7 +34,7 @@ It uses only the public interface. The memory limit applies to GPU memory or RAM
 | `date`, `command` | When and how |
 | `machine` | GPU, driver, CPU, RAM, operating system |
 | `model` | File name and SHA-256 |
-| `varangian` | Version, commit and whether there were uncommitted changes |
+| `venezia` | Version, commit and whether there were uncommitted changes |
 | `cases[]` | Case name, all runs in tokens per second, median and spread |
 
 The format leaves room for a second engine, so the later comparison can reuse it.

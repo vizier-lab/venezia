@@ -939,7 +939,7 @@ dependencies = [
  "half",
  "serde",
  "serde_json",
- "varangian-core",
+ "venezia-core",
 ]
 
 [[package]]
@@ -1084,7 +1084,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39ec24b3121d976906ece63c9daad25b85969647682eee313cb5779fdd69e14e"
 
 [[package]]
-name = "varangian"
+name = "venezia"
 version = "0.1.0"
 dependencies = [
  "ctrlc",
@@ -1094,15 +1094,15 @@ dependencies = [
  "testkit",
  "tokenizers",
  "tracing",
- "varangian-core",
- "varangian-cpu",
- "varangian-gguf",
- "varangian-models",
- "varangian-vulkan",
+ "venezia-core",
+ "venezia-cpu",
+ "venezia-gguf",
+ "venezia-models",
+ "venezia-vulkan",
 ]
 
 [[package]]
-name = "varangian-core"
+name = "venezia-core"
 version = "0.1.0"
 dependencies = [
  "half",
@@ -1110,7 +1110,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "varangian-cpu"
+name = "venezia-cpu"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
@@ -1119,39 +1119,39 @@ dependencies = [
  "serde_json",
  "sysinfo",
  "testkit",
- "varangian-core",
+ "venezia-core",
 ]
 
 [[package]]
-name = "varangian-gguf"
+name = "venezia-gguf"
 version = "0.1.0"
 dependencies = [
  "tempfile",
  "testkit",
- "varangian-core",
+ "venezia-core",
 ]
 
 [[package]]
-name = "varangian-models"
+name = "venezia-models"
 version = "0.1.0"
 dependencies = [
  "tempfile",
  "testkit",
- "varangian-core",
- "varangian-cpu",
- "varangian-gguf",
+ "venezia-core",
+ "venezia-cpu",
+ "venezia-gguf",
 ]
 
 [[package]]
-name = "varangian-vulkan"
+name = "venezia-vulkan"
 version = "0.1.0"
 dependencies = [
  "ash",
  "bytemuck",
  "testkit",
  "tracing",
- "varangian-core",
- "varangian-cpu",
+ "venezia-core",
+ "venezia-cpu",
 ]
 
 [[package]]
@@ -1378,12 +1378,12 @@ dependencies = [
  "testkit",
  "tokenizers",
  "toml",
- "varangian",
- "varangian-core",
- "varangian-cpu",
- "varangian-gguf",
- "varangian-models",
- "varangian-vulkan",
+ "venezia",
+ "venezia-core",
+ "venezia-cpu",
+ "venezia-gguf",
+ "venezia-models",
+ "venezia-vulkan",
 ]
 
 [[package]]

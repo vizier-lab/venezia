@@ -5,13 +5,13 @@ use std::time::Instant;
 
 use serde::Deserialize;
 use tokenizers::Tokenizer;
-use varangian::{
+use venezia::{
     Backend, CancelToken, CpuOptions, LoadOptions, Message, Model, ModelFile, RenderOptions, Role,
     Session, SessionOptions,
 };
 
-use varangian_cpu::CpuBackend;
-use varangian_vulkan::{MatrixPath, Testing, VulkanBackend, VulkanOptions};
+use venezia_cpu::CpuBackend;
+use venezia_vulkan::{MatrixPath, Testing, VulkanBackend, VulkanOptions};
 
 use crate::bench::long_text;
 use crate::engine::Engine;

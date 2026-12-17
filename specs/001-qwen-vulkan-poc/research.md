@@ -245,7 +245,7 @@ This leaves about 1.7 GiB under the limit. In this plan, "8 GB" means 8 GiB (8,1
 
 ## R11. Speed measurement
 
-**Decision**: measure Varangian alone, in tokens per second.
+**Decision**: measure Venezia alone, in tokens per second.
 
 | | Short | Long |
 |---|---|---|

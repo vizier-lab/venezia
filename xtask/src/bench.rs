@@ -5,11 +5,11 @@ use std::process::Command;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
-use varangian::{
+use venezia::{
     Backend, CancelToken, LoadOptions, Model, ModelFile, Session, SessionOptions, VulkanOptions,
 };
-use varangian_core::StepInput;
-use varangian_vulkan::{Testing, VulkanBackend};
+use venezia_core::StepInput;
+use venezia_vulkan::{Testing, VulkanBackend};
 
 use crate::engine::Engine;
 use crate::scores::top;
@@ -27,7 +27,7 @@ struct Record {
     command: String,
     machine: Machine,
     model: File,
-    varangian: Version,
+    venezia: Version,
     cases: Vec<Case>,
 }
 
@@ -85,7 +85,7 @@ fn machine() -> Result<Machine> {
     system.refresh_cpu_all();
     system.refresh_memory();
     Ok(Machine {
-        gpu: varangian_core::Backend::name(&gpu),
+        gpu: venezia_core::Backend::name(&gpu),
         driver: gpu.driver().to_owned(),
         cpu: system.cpus().first().map(|c| c.brand().trim().to_owned()).unwrap_or_default(),
         ram_bytes: system.total_memory(),
@@ -163,7 +163,7 @@ pub fn run(data: &Path, only: Option<&str>, out: Option<PathBuf>) -> Result {
                 .join(" "),
             machine: machine()?,
             model: File { name: pin.name, sha256: pin.sha256 },
-            varangian: Version {
+            venezia: Version {
                 version: env!("CARGO_PKG_VERSION"),
                 commit: git(&["rev-parse", "HEAD"]),
                 uncommitted_changes: !git(&["status", "--porcelain", "--untracked-files=no"])

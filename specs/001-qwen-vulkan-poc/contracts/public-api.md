@@ -1,4 +1,4 @@
-# Contract: Public interface of `varangian`
+# Contract: Public interface of `venezia`
 
 The shape of the interface for the PoC. Names may change during implementation, but the guarantees may not. The interface is not stable until a later release.
 

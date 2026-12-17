@@ -10,12 +10,12 @@ license = "MIT"
 repository = "https://github.com/vizier-lab/varangian"
 
 [workspace.dependencies]
-varangian = { path = "crates/varangian", version = "0.1.0" }
-varangian-core = { path = "crates/varangian-core", version = "0.1.0" }
-varangian-cpu = { path = "crates/varangian-cpu", version = "0.1.0" }
-varangian-gguf = { path = "crates/varangian-gguf", version = "0.1.0" }
-varangian-models = { path = "crates/varangian-models", version = "0.1.0" }
-varangian-vulkan = { path = "crates/varangian-vulkan", version = "0.1.0" }
+venezia = { path = "crates/venezia", version = "0.1.0" }
+venezia-core = { path = "crates/venezia-core", version = "0.1.0" }
+venezia-cpu = { path = "crates/venezia-cpu", version = "0.1.0" }
+venezia-gguf = { path = "crates/venezia-gguf", version = "0.1.0" }
+venezia-models = { path = "crates/venezia-models", version = "0.1.0" }
+venezia-vulkan = { path = "crates/venezia-vulkan", version = "0.1.0" }
 testkit = { path = "testkit" }
 
 ash = { version = "0.38", default-features = false, features = ["loaded", "std"] }

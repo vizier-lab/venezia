@@ -31,7 +31,7 @@ struct Record {
 }
 
 fn folder() -> PathBuf {
-    root().join("crates/varangian-vulkan/shaders")
+    root().join("crates/venezia-vulkan/shaders")
 }
 
 /// Name of the compiled file, source, and the variant to define.

@@ -4,10 +4,8 @@
 use std::sync::Arc;
 
 use testkit::random::Random;
-use varangian_core::{
-    Backend, DType, GraphBuilder, Limits, StepInput, WeightId, WeightInfo, quant,
-};
-use varangian_vulkan::{MatrixPath, Testing, VulkanBackend, VulkanOptions};
+use venezia_core::{Backend, DType, GraphBuilder, Limits, StepInput, WeightId, WeightInfo, quant};
+use venezia_vulkan::{MatrixPath, Testing, VulkanBackend, VulkanOptions};
 
 use crate::Result;
 

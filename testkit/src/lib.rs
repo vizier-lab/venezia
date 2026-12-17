@@ -37,8 +37,8 @@ pub fn known_scores(kind: tiny::Tiny) -> Option<KnownScores> {
 
 /// The settings and tensor list of a real file, `2b` or `9b`, with made-up
 /// offsets.
-pub fn real_header(size: &str) -> varangian_core::Header {
-    use varangian_core::{DType, Header, MetaValue, TensorInfo};
+pub fn real_header(size: &str) -> venezia_core::Header {
+    use venezia_core::{DType, Header, MetaValue, TensorInfo};
     let text = match size {
         "2b" => include_str!("../expected/headers/qwen3.5-2b.json"),
         "9b" => include_str!("../expected/headers/qwen3.5-9b.json"),

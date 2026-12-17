@@ -1,0 +1,18 @@
+[package]
+name = "venezia-gguf"
+description = "Checked reading of GGUF model files for Venezia"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+venezia-core.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+testkit.workspace = true
+
+[lints]
+workspace = true

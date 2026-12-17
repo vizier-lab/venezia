@@ -12,7 +12,7 @@
     "name": "Qwen3.5-9B-Q4_K_M.gguf",
     "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
   },
-  "varangian": {
+  "venezia": {
     "version": "0.1.0",
     "commit": "a370c6b993a2cb1d4dc49eccdd653edcf8063155",
     "uncommitted_changes": false

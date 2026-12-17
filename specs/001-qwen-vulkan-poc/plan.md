@@ -18,7 +18,7 @@ Each step gives something that runs: a slow but complete library on the CPU, the
 
 **Storage**: none. Model files are read from a path given by the caller
 
-**Testing**: `cargo test` with generated tiny models; correctness: tokens compared with Qwen's published tokenizer ([research R6](research.md#r6-text-handling)), each operation with known answers, and Vulkan with the CPU reference, using the tolerances in [research R4](research.md#r4-correctness-tolerances). The reference is not compared with llama.cpp in this feature (see Complexity Tracking); speed: Varangian's own tokens per second, as set out in [research R11](research.md#r11-speed-measurement)
+**Testing**: `cargo test` with generated tiny models; correctness: tokens compared with Qwen's published tokenizer ([research R6](research.md#r6-text-handling)), each operation with known answers, and Vulkan with the CPU reference, using the tolerances in [research R4](research.md#r4-correctness-tolerances). The reference is not compared with llama.cpp in this feature (see Complexity Tracking); speed: Venezia's own tokens per second, as set out in [research R11](research.md#r11-speed-measurement)
 
 **Target Platform**: Windows with an RTX 4070 SUPER for all GPU results. CI builds and runs the CPU tests on Windows and Linux
 
@@ -75,15 +75,15 @@ Cargo.toml                      # Workspace, shared versions
 LICENSE                         # MIT
 .github/workflows/ci.yml
 crates/
-├── varangian-core/             # Tensor types, graph, Backend trait, memory sizes, errors
-├── varangian-gguf/             # File reading and checks
-├── varangian-cpu/              # Reference backend
-├── varangian-vulkan/
+├── venezia-core/               # Tensor types, graph, Backend trait, memory sizes, errors
+├── venezia-gguf/               # File reading and checks
+├── venezia-cpu/                # Reference backend
+├── venezia-vulkan/
 │   ├── src/                    # Device, memory, plans, commands
 │   └── shaders/                # GLSL, compiled SPIR-V, checksums
-├── varangian-models/
+├── venezia-models/
 │   └── src/qwen35/             # Settings, expected tensors, graph
-└── varangian/                  # Public interface, text handling, sessions, checkpoints
+└── venezia/                    # Public interface, text handling, sessions, checkpoints
     ├── examples/chat.rs        # Shows the library in use, not a product
     └── tests/
 xtask/                          # Unpublished: fetch, compare, bench, kernels, shaders
@@ -94,16 +94,16 @@ testkit/                        # Unpublished: tiny model generator, shared back
 docs/reports/                   # Results per topic, and the final report 001-poc.md
 ```
 
-**Structure Decision**: the six crates proposed in the Vizier issue, plus two unpublished ones. Dependencies point towards `varangian-core`:
+**Structure Decision**: the six crates proposed in the Vizier issue, plus two unpublished ones. Dependencies point towards `venezia-core`:
 
 ```text
-varangian ──► varangian-models ──► varangian-core
-    ├───────► varangian-gguf ────► varangian-core
-    ├───────► varangian-cpu ─────► varangian-core
-    └───────► varangian-vulkan ──► varangian-core
+venezia ────► venezia-models ──► venezia-core
+    ├───────► venezia-gguf ────► venezia-core
+    ├───────► venezia-cpu ─────► venezia-core
+    └───────► venezia-vulkan ──► venezia-core
 ```
 
-`varangian-models` and the backends never depend on each other. Text handling stays in `varangian` until something else needs it. It holds one tokenizer recipe, `qwen35`, chosen by the tokenizer name in the model file. Adding a model with another tokenizer, such as Gemma, means adding its recipe and its own test texts.
+`venezia-models` and the backends never depend on each other. Text handling stays in `venezia` until something else needs it. It holds one tokenizer recipe, `qwen35`, chosen by the tokenizer name in the model file. Adding a model with another tokenizer, such as Gemma, means adding its recipe and its own test texts.
 
 ## Order of work
 

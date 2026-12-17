@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use serde::Deserialize;
-use varangian_core::{
+use venezia_core::{
     Attention, Backend, DType, GatedDelta, Graph, GraphBuilder, Limits, Operand, Plan, StateKind,
     StepInput, Unary, ValueId, WeightId, WeightInfo, quant,
 };
@@ -220,8 +220,8 @@ pub fn known_answers(backend: &dyn Backend, limit: f64) {
             }
         }
     }
-    for kind in varangian_core::OpKind::ALL {
-        use varangian_core::OpKind::{Embed, SelectRows};
+    for kind in venezia_core::OpKind::ALL {
+        use venezia_core::OpKind::{Embed, SelectRows};
         assert!(
             matches!(kind, Embed | SelectRows) || seen.contains(&kind),
             "{kind:?} is not tested"
@@ -351,7 +351,7 @@ pub fn states_and_limits(backend: &dyn Backend) {
             .enumerate()
             .map(|(i, s)| {
                 let mut data = vec![0; s.bytes(3) as usize];
-                plan.read_state(varangian_core::StateId(i), &mut data).unwrap();
+                plan.read_state(venezia_core::StateId(i), &mut data).unwrap();
                 data
             })
             .collect();
@@ -361,7 +361,7 @@ pub fn states_and_limits(backend: &dyn Backend) {
 
         let mut other = prepare(backend, case.build(), limits);
         for (i, data) in saved.iter().enumerate() {
-            other.write_state(varangian_core::StateId(i), data).unwrap();
+            other.write_state(venezia_core::StateId(i), data).unwrap();
         }
         other.run(&next).unwrap();
         assert_eq!(first, other.scores(), "{}", case.op);

@@ -1,4 +1,4 @@
-# Varangian
+# Venezia
 
 A Rust library that runs local language models inside your own program, on consumer hardware. It reads a GGUF file and runs the model on a GPU through Vulkan, or on the CPU. There is no other inference engine inside, and it never uses the network.
 
@@ -18,11 +18,11 @@ It is not on crates.io. Clone this repository and point to it:
 
 ```toml
 [dependencies]
-varangian = { path = "../varangian/crates/varangian", features = ["vulkan"] }
+venezia = { path = "../venezia/crates/venezia", features = ["vulkan"] }
 ```
 
 ```rust
-use varangian::*;
+use venezia::*;
 
 fn main() -> Result<()> {
     let backend = Backend::vulkan(VulkanOptions::default())?;
@@ -46,7 +46,7 @@ fn main() -> Result<()> {
 }
 ```
 
-`cargo doc --open -p varangian --all-features` shows the whole interface. [`examples/chat.rs`](crates/varangian/examples/chat.rs) is a small chat program that uses only that:
+`cargo doc --open -p venezia --all-features` shows the whole interface. [`examples/chat.rs`](crates/venezia/examples/chat.rs) is a small chat program that uses only that:
 
 ```powershell
 cargo run --release --features vulkan --example chat -- Qwen3.5-9B-Q4_K_M.gguf
@@ -66,11 +66,11 @@ The results, and how they were measured, are in [`docs/reports/001-poc.md`](docs
 
 | Folder | What it is |
 |---|---|
-| `crates/varangian` | The public interface, text handling and checkpoints |
-| `crates/varangian-core` | Tensor types, the model graph and the boundary to backends |
-| `crates/varangian-gguf` | Reading model files |
-| `crates/varangian-models` | What Qwen3.5 calculates |
-| `crates/varangian-cpu`, `crates/varangian-vulkan` | The backends |
+| `crates/venezia` | The public interface, text handling and checkpoints |
+| `crates/venezia-core` | Tensor types, the model graph and the boundary to backends |
+| `crates/venezia-gguf` | Reading model files |
+| `crates/venezia-models` | What Qwen3.5 calculates |
+| `crates/venezia-cpu`, `crates/venezia-vulkan` | The backends |
 | `testkit` | Tests that every backend must pass, and the known answers |
 | `xtask` | Project tools: downloads, comparisons and measurements |
 

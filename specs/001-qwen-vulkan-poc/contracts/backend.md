@@ -1,6 +1,6 @@
 # Contract: The backend boundary
 
-Internal to the workspace, in `varangian-core`. It exists so that a backend can be added or replaced without touching model code or the public interface.
+Internal to the workspace, in `venezia-core`. It exists so that a backend can be added or replaced without touching model code or the public interface.
 
 ## Shape
 
@@ -56,7 +56,7 @@ Only what Qwen3.5 needs. Each is defined by its result, not by how to compute it
 
 1. Model code never asks which backend it has. It may read `Capabilities`.
 2. Backend code never sees a model name or family.
-3. No Vulkan or `ash` type appears outside `varangian-vulkan`.
+3. No Vulkan or `ash` type appears outside `venezia-vulkan`.
 4. An unsupported operation or type makes `prepare` fail, and the error names it.
 5. A backend may combine operations internally, as long as the results stay within the GPU limit in [research R4](../research.md#r4-correctness-tolerances).
 6. Processing tokens in different batch sizes gives results within the checkpoint limit in the same section, and identical results on the CPU.

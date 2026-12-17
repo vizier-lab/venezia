@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use varangian::{Backend, CancelToken, LoadOptions, Model, ModelFile, VulkanOptions};
-use varangian_vulkan::VulkanBackend;
+use venezia::{Backend, CancelToken, LoadOptions, Model, ModelFile, VulkanOptions};
+use venezia_vulkan::VulkanBackend;
 
 use crate::bench::long_text;
 use crate::{Result, compare};
@@ -22,8 +22,7 @@ pub fn run(data: &Path, only: Option<&str>) -> Result {
             let backend = Backend::vulkan(VulkanOptions::default())?;
             let estimate = ModelFile::open(&path)?.estimate(&backend, context)?;
             let model = Model::load(ModelFile::open(&path)?, &backend, LoadOptions::new(context))?;
-            let mut session =
-                model.session(varangian::SessionOptions { context_length: context })?;
+            let mut session = model.session(venezia::SessionOptions { context_length: context })?;
             let cancel = CancelToken::new();
             let mut most = driver.used_memory();
             // Different batch sizes, because each prepares its own commands

@@ -3,7 +3,7 @@
 Everything is calculated in double precision from the published formulas, in
 the layout of the official model code (Hugging Face Transformers,
 models/qwen3_5/modeling_qwen3_5.py, Apache-2.0). Nothing here comes from
-Varangian's own calculations. Only weights that are rounded in storage, such as
+Venezia's own calculations. Only weights that are rounded in storage, such as
 the 16-bit attention cache, are rounded here too.
 """
 

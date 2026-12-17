@@ -1,0 +1,21 @@
+[package]
+name = "venezia-vulkan"
+description = "The Vulkan backend of Venezia"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ash.workspace = true
+bytemuck.workspace = true
+tracing.workspace = true
+venezia-core.workspace = true
+
+[dev-dependencies]
+testkit.workspace = true
+venezia-cpu.workspace = true
+
+[lints]
+workspace = true
