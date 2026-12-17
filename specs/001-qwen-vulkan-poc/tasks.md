@@ -54,7 +54,7 @@
 
 - [X] T010 [P] [US1] Write the tiny model generator in `testkit/src/tiny.rs`, from a fixed seed: a GGUF writer, and three `qwen35` models with a small vocabulary. One has F32 weights, one uses all five types, and one shares its input embedding as the output layer like the 2B. The first two have a separate output layer and twice as many value heads as key heads, like the 9B
 - [X] T011 [P] [US1] Write a small NumPy script in `testkit/reference/operations.py` that calculates each operation in `contracts/backend.md` directly from the formulas in R3, and commit its small inputs and answers in `testkit/expected/operations/`. Include rotary positions from the three-part formula. Do not derive any answer from Varangian's own code
-- [ ] T012 [P] [US1] Render the test conversations with Jinja2 and the template from the model file, with thinking on and off, using `testkit/reference/template.py`, and commit the results in `testkit/expected/conversations/`
+- [X] T012 [P] [US1] Render the test conversations with Jinja2 and the template from the model file, with thinking on and off, using `testkit/reference/template.py`, and commit the results in `testkit/expected/conversations/`
 
 ### File reading
 
@@ -70,7 +70,7 @@
 - [X] T019 [US1] Define the `ModelFamily` trait and the one list where families register in `crates/varangian-models/src/lib.rs`
 - [X] T020 [P] [US1] Read and check the family's settings in `crates/varangian-models/src/qwen35/config.rs`
 - [X] T021 [P] [US1] List the expected tensors and shapes in `crates/varangian-models/src/qwen35/tensors.rs`. Missing, unexpected or wrongly shaped tensors and unsupported types are errors that name the tensor
-- [ ] T022 [US1] Build the graph in `crates/varangian-models/src/qwen35/graph.rs` from R3, using the GGUF weight layout: `ssm_a` already negative, 1 already added to the normalization weights except the linear attention one, and value head `i` paired with key head `i mod key_heads`. Give each of the three changes its own test that fails if the change is missed
+- [X] T022 [US1] Build the graph in `crates/varangian-models/src/qwen35/graph.rs` from R3, using the GGUF weight layout: `ssm_a` already negative, 1 already added to the normalization weights except the linear attention one, and value head `i` paired with key head `i mod key_heads`. Give each of the three changes its own test that fails if the change is missed
 
 ### CPU reference
 
@@ -82,22 +82,22 @@
 
 ### Text
 
-- [ ] T028 [P] [US1] Implement the `qwen35` tokenizer recipe in `crates/varangian/src/text/tokenizer.rs` as described in R6, chosen by the tokenizer name in the file. Refuse unknown names. Include tests on a small vocabulary for separate accents, special tokens and emoji
-- [ ] T029 [P] [US1] Implement the chat template in `crates/varangian/src/text/template.rs` with `minijinja`, including `stable_len` at the end of the last user message and refusal of control tokens in messages. Test it against the conversations from T012, and test that `stable_len` splits the text without changing the tokens
-- [ ] T030 [P] [US1] Implement greedy and seeded random choice with Qwen's recommended settings in `crates/varangian/src/sampling.rs`, with tests for repeatability and invalid values
-- [ ] T031 [P] [US1] Implement streaming of complete characters in `crates/varangian/src/text/stream.rs`, with tests for characters split across tokens and replies that end inside one
+- [X] T028 [P] [US1] Implement the `qwen35` tokenizer recipe in `crates/varangian/src/text/tokenizer.rs` as described in R6, chosen by the tokenizer name in the file. Refuse unknown names. Include tests on a small vocabulary for separate accents, special tokens and emoji
+- [X] T029 [P] [US1] Implement the chat template in `crates/varangian/src/text/template.rs` with `minijinja`, including `stable_len` at the end of the last user message and refusal of control tokens in messages. Test it against the conversations from T012, and test that `stable_len` splits the text without changing the tokens
+- [X] T030 [P] [US1] Implement greedy and seeded random choice with Qwen's recommended settings in `crates/varangian/src/sampling.rs`, with tests for repeatability and invalid values
+- [X] T031 [P] [US1] Implement streaming of complete characters in `crates/varangian/src/text/stream.rs`, with tests for characters split across tokens and replies that end inside one
 
 ### Public interface
 
-- [ ] T032 [US1] Implement `ModelFile`, the CPU `Backend` constructor, `estimate` and `Model::load` with cancelling in `crates/varangian/src/model.rs`. Check memory before any weights are loaded
-- [ ] T033 [US1] Implement `Session` in `crates/varangian/src/session.rs`: reading in batches of up to 512 tokens, scores, `CancelToken`, context checks, and the Ready, Busy and Failed states from `data-model.md`
-- [ ] T034 [US1] Implement `generate` with text streaming and the four stop reasons in `crates/varangian/src/generation.rs`
-- [ ] T035 [US1] Write interface tests on the tiny models in `crates/varangian/tests/cpu.rs`: streaming, length limit, full context, empty and too-long prompts, cancelling while reading and generating, and refusal for too little RAM through the memory limit. Save the tiny models' scores in `testkit/expected/scores/` and fail if they change
-- [ ] T036 [US1] Write the example in `crates/varangian/examples/chat.rs` using only the public interface, with the options in `contracts/measurements.md` except those for Vulkan, checkpoints and the memory limit
+- [X] T032 [US1] Implement `ModelFile`, the CPU `Backend` constructor, `estimate` and `Model::load` with cancelling in `crates/varangian/src/model.rs`. Check memory before any weights are loaded
+- [X] T033 [US1] Implement `Session` in `crates/varangian/src/session.rs`: reading in batches of up to 512 tokens, scores, `CancelToken`, context checks, and the Ready, Busy and Failed states from `data-model.md`
+- [X] T034 [US1] Implement `generate` with text streaming and the four stop reasons in `crates/varangian/src/generation.rs`
+- [X] T035 [US1] Write interface tests on the tiny models in `crates/varangian/tests/cpu.rs`: streaming, length limit, full context, empty and too-long prompts, cancelling while reading and generating, and refusal for too little RAM through the memory limit. Save the tiny models' scores in `testkit/expected/scores/` and fail if they change
+- [X] T036 [US1] Write the example in `crates/varangian/examples/chat.rs` using only the public interface, with the options in `contracts/measurements.md` except those for Vulkan, checkpoints and the memory limit
 
 ### Real files
 
-- [ ] T037 [US1] Implement `cargo xtask compare tokens` in `xtask/src/compare.rs`: tokens against Qwen's `tokenizer.json`, and conversations against the examples from T012
+- [X] T037 [US1] Implement `cargo xtask compare tokens` in `xtask/src/compare.rs`: tokens against Qwen's `tokenizer.json`, and conversations against the examples from T012
 - [ ] T038 [US1] (test machine, needs the maintainer) Approve and run `cargo xtask fetch --accept` (about 7 GB)
 - [ ] T039 [US1] (test machine) Run `compare tokens`, then chat with the 2B on the CPU. Check that the 9B also loads and gives a short reply. Record both in `docs/reports/001-correctness.md`
 

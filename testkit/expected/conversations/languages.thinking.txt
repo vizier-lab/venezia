@@ -1,0 +1,8 @@
+<|im_start|>user
+Terjemahkan ke bahasa Inggris: "Pagi ini hujan turun."<|im_end|>
+<|im_start|>assistant
+"It rained this morning."<|im_end|>
+<|im_start|>user
+日本語でもお願いします。<|im_end|>
+<|im_start|>assistant
+<think>

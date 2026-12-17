@@ -10,5 +10,11 @@ repository.workspace = true
 [dependencies]
 varangian-core.workspace = true
 
+[dev-dependencies]
+tempfile.workspace = true
+testkit.workspace = true
+varangian-cpu.workspace = true
+varangian-gguf.workspace = true
+
 [lints]
 workspace = true

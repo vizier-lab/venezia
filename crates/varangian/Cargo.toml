@@ -13,10 +13,8 @@ cpu = ["dep:varangian-cpu"]
 vulkan = ["dep:varangian-vulkan"]
 
 [dependencies]
-half.workspace = true
 minijinja.workspace = true
 minijinja-contrib.workspace = true
-serde.workspace = true
 tokenizers.workspace = true
 tracing.workspace = true
 varangian-core.workspace = true

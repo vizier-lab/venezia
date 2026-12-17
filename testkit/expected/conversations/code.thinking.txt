@@ -1,0 +1,19 @@
+<|im_start|>user
+What does this do when `window` is 0?
+
+```rust
+fn moving_average(values: &[f64], window: usize) -> Vec<f64> {
+    if window == 0 || values.len() < window {
+        return Vec::new();
+    }
+    let mut sum: f64 = values[..window].iter().sum();
+    let mut out = vec![sum / window as f64];
+    for i in window..values.len() {
+        sum += values[i] - values[i - window];
+        out.push(sum / window as f64);	// keeps the sum up to date
+    }
+    out
+}
+```<|im_end|>
+<|im_start|>assistant
+<think>

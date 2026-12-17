@@ -1,5 +1,6 @@
 //! Project tools. See `specs/001-qwen-vulkan-poc/contracts/measurements.md`.
 
+mod compare;
 mod fetch;
 mod pins;
 
@@ -13,6 +14,9 @@ const USAGE: &str = "\
 Usage: cargo xtask <command> [--data <folder>]
 
   fetch [--accept]      List the pinned downloads. With --accept, download and check them
+  compare tokens        Compare tokens with Qwen's own tokenizer file
+
+Commands that use a model take --model <part of its name>, such as 2B.
 
 The data folder is .data in the repository unless --data is given.";
 
@@ -60,6 +64,15 @@ fn run() -> Result {
             let accept = take_flag(&mut args, "--accept");
             no_more(&args)?;
             fetch::run(&data, accept)
+        }
+        "compare" => {
+            let only = take_value(&mut args, "--model")?;
+            let what = if args.is_empty() { String::new() } else { args.remove(0) };
+            no_more(&args)?;
+            match what.as_str() {
+                "tokens" => compare::tokens(&data, only.as_deref()),
+                _ => Err(format!("cannot compare {what:?}\n\n{USAGE}").into()),
+            }
         }
         _ => Err(format!("unknown command {command:?}\n\n{USAGE}").into()),
     }

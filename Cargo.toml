@@ -21,7 +21,7 @@ testkit = { path = "testkit" }
 ash = { version = "0.38", default-features = false, features = ["loaded", "std"] }
 bytemuck = "1"
 half = { version = "2", features = ["bytemuck"] }
-minijinja = { version = "3", default-features = false, features = ["builtins", "macros", "adjacent_loop_items", "json", "serde"] }
+minijinja = { version = "3", default-features = false, features = ["adjacent_loop_items", "builtins", "fuel", "json", "macros", "std_collections"] }
 minijinja-contrib = { version = "3", default-features = false, features = ["pycompat"] }
 rayon = "1"
 serde = { version = "1", features = ["derive"] }
