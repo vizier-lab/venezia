@@ -15,7 +15,7 @@ pub use dtype::DType;
 pub use error::{Error, Result};
 pub use graph::{
     Attention, GatedDelta, Graph, GraphBuilder, Node, Op, OpKind, Operand, StateId, StateInfo,
-    StateKind, Unary, ValueId, ValueInfo, WeightId, WeightInfo,
+    StateKind, Unary, ValueId, ValueInfo, WeightId, WeightInfo, rope_turns,
 };
 pub use header::{Header, MetaValue, TensorInfo};
 pub use memory::{Budget, MemoryEstimate, Reservation, WorkingLayout, align_up};

@@ -8,12 +8,14 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+bytemuck.workspace = true
 half.workspace = true
 rayon.workspace = true
 sysinfo.workspace = true
 varangian-core.workspace = true
 
 [dev-dependencies]
+serde_json.workspace = true
 testkit.workspace = true
 
 [lints]

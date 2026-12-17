@@ -346,6 +346,15 @@ impl Op {
     }
 }
 
+/// The turns of [`Op::Rope`] for one token: `dims / 2` cosines, then as many
+/// sines. Calculated in double precision, because positions are large.
+pub fn rope_turns(position: usize, dims: usize, base: f32) -> impl Iterator<Item = f32> {
+    let angle =
+        move |i: usize| position as f64 / f64::from(base).powf((2 * i) as f64 / dims as f64);
+    let half = 0..dims / 2;
+    half.clone().map(move |i| angle(i).cos() as f32).chain(half.map(move |i| angle(i).sin() as f32))
+}
+
 /// One step of the calculation.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Node {

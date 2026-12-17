@@ -52,33 +52,33 @@
 
 ### Test models and known answers
 
-- [ ] T010 [P] [US1] Write the tiny model generator in `testkit/src/tiny.rs`, from a fixed seed: a GGUF writer, and three `qwen35` models with a small vocabulary. One has F32 weights, one uses all five types, and one shares its input embedding as the output layer like the 2B. The first two have a separate output layer and twice as many value heads as key heads, like the 9B
-- [ ] T011 [P] [US1] Write a small NumPy script in `testkit/reference/operations.py` that calculates each operation in `contracts/backend.md` directly from the formulas in R3, and commit its small inputs and answers in `testkit/expected/operations/`. Include rotary positions from the three-part formula. Do not derive any answer from Varangian's own code
+- [X] T010 [P] [US1] Write the tiny model generator in `testkit/src/tiny.rs`, from a fixed seed: a GGUF writer, and three `qwen35` models with a small vocabulary. One has F32 weights, one uses all five types, and one shares its input embedding as the output layer like the 2B. The first two have a separate output layer and twice as many value heads as key heads, like the 9B
+- [X] T011 [P] [US1] Write a small NumPy script in `testkit/reference/operations.py` that calculates each operation in `contracts/backend.md` directly from the formulas in R3, and commit its small inputs and answers in `testkit/expected/operations/`. Include rotary positions from the three-part formula. Do not derive any answer from Varangian's own code
 - [ ] T012 [P] [US1] Render the test conversations with Jinja2 and the template from the model file, with thinking on and off, using `testkit/reference/template.py`, and commit the results in `testkit/expected/conversations/`
 
 ### File reading
 
-- [ ] T013 [P] [US1] Write damaged-file tests in `crates/varangian-gguf/tests/damaged.rs`: wrong magic or version, cut off at every section, huge counts and sizes, overflowing offsets, overlapping or misaligned tensors, duplicate names, deep nesting, invalid text, and random byte changes. Each must give an error without a panic or a large allocation
-- [ ] T014 [US1] Implement header reading and checking with ordinary file reads in `crates/varangian-gguf/src/reader.rs`, following the checks in R9
-- [ ] T015 [US1] Implement reading weights in pieces in `crates/varangian-gguf/src/weights.rs`, returning an error if the file became shorter
+- [X] T013 [P] [US1] Write damaged-file tests in `crates/varangian-gguf/tests/damaged.rs`: wrong magic or version, cut off at every section, huge counts and sizes, overflowing offsets, overlapping or misaligned tensors, duplicate names, deep nesting, invalid text, and random byte changes. Each must give an error without a panic or a large allocation
+- [X] T014 [US1] Implement header reading and checking with ordinary file reads in `crates/varangian-gguf/src/reader.rs`, following the checks in R9
+- [X] T015 [US1] Implement reading weights in pieces in `crates/varangian-gguf/src/weights.rs`, returning an error if the file became shorter
 
 ### Model description
 
-- [ ] T016 [US1] Define the graph and the operations from `contracts/backend.md` in `crates/varangian-core/src/graph.rs`, with shape checking
-- [ ] T017 [US1] Define the `Backend`, `Storage` and `Plan` traits, `Capabilities` and `MemoryInfo` in `crates/varangian-core/src/backend.rs`
-- [ ] T018 [US1] Implement the size calculation behind both the estimate and the allocation in `crates/varangian-core/src/memory.rs`, with tests against the 9B figures in R8
-- [ ] T019 [US1] Define the `ModelFamily` trait and the one list where families register in `crates/varangian-models/src/lib.rs`
-- [ ] T020 [P] [US1] Read and check the family's settings in `crates/varangian-models/src/qwen35/config.rs`
-- [ ] T021 [P] [US1] List the expected tensors and shapes in `crates/varangian-models/src/qwen35/tensors.rs`. Missing, unexpected or wrongly shaped tensors and unsupported types are errors that name the tensor
+- [X] T016 [US1] Define the graph and the operations from `contracts/backend.md` in `crates/varangian-core/src/graph.rs`, with shape checking
+- [X] T017 [US1] Define the `Backend`, `Storage` and `Plan` traits, `Capabilities` and `MemoryInfo` in `crates/varangian-core/src/backend.rs`
+- [X] T018 [US1] Implement the size calculation behind both the estimate and the allocation in `crates/varangian-core/src/memory.rs`, with tests against the 9B figures in R8
+- [X] T019 [US1] Define the `ModelFamily` trait and the one list where families register in `crates/varangian-models/src/lib.rs`
+- [X] T020 [P] [US1] Read and check the family's settings in `crates/varangian-models/src/qwen35/config.rs`
+- [X] T021 [P] [US1] List the expected tensors and shapes in `crates/varangian-models/src/qwen35/tensors.rs`. Missing, unexpected or wrongly shaped tensors and unsupported types are errors that name the tensor
 - [ ] T022 [US1] Build the graph in `crates/varangian-models/src/qwen35/graph.rs` from R3, using the GGUF weight layout: `ssm_a` already negative, 1 already added to the normalization weights except the linear attention one, and value head `i` paired with key head `i mod key_heads`. Give each of the three changes its own test that fails if the change is missed
 
 ### CPU reference
 
-- [ ] T023 [US1] Write the shared backend test set in `testkit/src/ops.rs`, using the answers from T011 and, for backends other than the reference, the reference's own results: each operation and type, with one token, a partial batch, a full batch and a continued state
-- [ ] T024 [P] [US1] Implement embedding, matrix multiply, normalization, element-wise, view and row selection in `crates/varangian-cpu/src/ops/basic.rs` with plain loops
-- [ ] T025 [P] [US1] Implement rotary positions and causal attention with its F16 cache in `crates/varangian-cpu/src/ops/attention.rs`
-- [ ] T026 [P] [US1] Implement the causal convolution and the linear attention update, with their saved state, in `crates/varangian-cpu/src/ops/linear_attention.rs`
-- [ ] T027 [US1] Implement the CPU backend in `crates/varangian-cpu/src/lib.rs`: storage, plans, its own thread pool, the caller's memory limit, and the check against available RAM with `sysinfo`. Pass the shared test set, and give identical results for any thread count or batch size
+- [X] T023 [US1] Write the shared backend test set in `testkit/src/ops.rs`, using the answers from T011 and, for backends other than the reference, the reference's own results: each operation and type, with one token, a partial batch, a full batch and a continued state
+- [X] T024 [P] [US1] Implement embedding, matrix multiply, normalization, element-wise, view and row selection in `crates/varangian-cpu/src/ops/basic.rs` with plain loops
+- [X] T025 [P] [US1] Implement rotary positions and causal attention with its F16 cache in `crates/varangian-cpu/src/ops/attention.rs`
+- [X] T026 [P] [US1] Implement the causal convolution and the linear attention update, with their saved state, in `crates/varangian-cpu/src/ops/linear_attention.rs`
+- [X] T027 [US1] Implement the CPU backend in `crates/varangian-cpu/src/lib.rs`: storage, plans, its own thread pool, the caller's memory limit, and the check against available RAM with `sysinfo`. Pass the shared test set, and give identical results for any thread count or batch size
 
 ### Text
 

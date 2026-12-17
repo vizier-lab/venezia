@@ -3,7 +3,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use crate::{DType, Graph, MemoryEstimate, OpKind, Result, StateId, WeightId};
+use crate::{DType, Error, Graph, MemoryEstimate, OpKind, Result, StateId, WeightId};
 
 /// What a backend supports. Model code may read this, but never which backend
 /// it has.
@@ -14,6 +14,22 @@ pub struct Capabilities {
     pub dtypes: Vec<DType>,
     /// Operations.
     pub ops: Vec<OpKind>,
+    /// How many tokens to read at once. A run cannot be interrupted, so a slow
+    /// backend asks for fewer.
+    pub batch: usize,
+}
+
+impl Capabilities {
+    /// Fails if the graph needs an operation or type that is missing here.
+    pub fn check(&self, graph: &Graph) -> Result<()> {
+        if let Some(w) = graph.weights().iter().find(|w| !self.dtypes.contains(&w.dtype)) {
+            return Err(Error::Unsupported(format!("type {} of tensor {:?}", w.dtype, w.name)));
+        }
+        match graph.nodes().iter().map(|n| n.op.kind()).find(|k| !self.ops.contains(k)) {
+            Some(kind) => Err(Error::Unsupported(format!("the operation {kind:?}"))),
+            None => Ok(()),
+        }
+    }
 }
 
 /// Memory of the device a backend uses.
@@ -46,6 +62,27 @@ pub struct StepInput<'a> {
     pub position: usize,
     /// Calculate scores for this many of the last tokens. May be 0.
     pub outputs: usize,
+}
+
+impl StepInput<'_> {
+    /// Fails if a run would go outside the session's limits.
+    pub fn check(&self, graph: &Graph, limits: &Limits) -> Result<()> {
+        let count = self.tokens.len();
+        let available = limits.context.saturating_sub(self.position);
+        if count > available {
+            return Err(Error::ContextFull { requested: count, available });
+        }
+        if count == 0 || count > limits.batch || self.outputs > count.min(limits.outputs) {
+            return Err(Error::InvalidInput(format!(
+                "{count} tokens with {} rows of scores in one run",
+                self.outputs
+            )));
+        }
+        match self.tokens.iter().find(|&&t| t as usize >= graph.vocabulary()) {
+            Some(t) => Err(Error::InvalidInput(format!("there is no token {t}"))),
+            None => Ok(()),
+        }
+    }
 }
 
 /// One kind of hardware.
