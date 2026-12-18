@@ -25,7 +25,7 @@ impl Backend {
     /// use venezia::{Backend, CpuOptions, VulkanOptions};
     ///
     /// // At most 8 GiB of the first suitable GPU, or else the CPU.
-    /// let options = VulkanOptions { device: None, memory_limit: Some(8 << 30) };
+    /// let options = VulkanOptions { memory_limit: Some(8 << 30), ..VulkanOptions::default() };
     /// let backend = Backend::vulkan(options)
     ///     .or_else(|_| Backend::cpu(CpuOptions::default()))?;
     /// println!("{}: {} bytes free", backend.name(), backend.memory()?.available);

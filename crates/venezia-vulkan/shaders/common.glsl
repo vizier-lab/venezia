@@ -13,10 +13,14 @@ layout(buffer_reference, std430, buffer_reference_align = 4) buffer Floats { flo
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer Halves { float16_t v[]; };
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer Words { uint v[]; };
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer Shorts { uint16_t v[]; };
-// The same memory, for loading more at once.
-layout(buffer_reference, std430, buffer_reference_align = 4) buffer Floats4 { vec4 v[]; };
+// The same memory, for loading more at once. With an alignment below 16, the
+// compiler may split each load into four. Tensors start at multiples of 256
+// bytes, so these hold wherever rows and blocks are multiples of 16 bytes.
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer Floats4 { vec4 v[]; };
+// For rows whose length need not be a multiple of four.
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer AnyFloats4 { vec4 v[]; };
 layout(buffer_reference, std430, buffer_reference_align = 2) buffer Halves4 { f16vec4 v[]; };
-layout(buffer_reference, std430, buffer_reference_align = 4) buffer Words4 { uvec4 v[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer Words4 { uvec4 v[]; };
 layout(buffer_reference, std430, buffer_reference_align = 2) buffer Shorts4 { u16vec4 v[]; };
 
 // What changes from run to run, written by the CPU.

@@ -3,7 +3,7 @@
 
 use testkit::ops;
 use venezia_cpu::{CpuBackend, CpuOptions};
-use venezia_vulkan::{MatrixPath, Testing, VulkanBackend, VulkanOptions};
+use venezia_vulkan::{MatrixPath, MatrixPrecision, Testing, VulkanBackend, VulkanOptions};
 
 fn gpu(matrix: MatrixPath) -> VulkanBackend {
     let testing = Testing { matrix, profile: false };
@@ -39,4 +39,17 @@ fn states_and_limits() {
 fn same_as_the_reference() {
     let cpu = CpuBackend::new(CpuOptions::default()).unwrap();
     ops::same_as(&gpu(MatrixPath::Best), &cpu, LIMIT);
+}
+
+/// The 16-bit mode keeps about 3 digits of each weight and input, so it is only
+/// checked to be close, including at the edges of the tiles.
+#[test]
+#[ignore = "needs a Vulkan GPU"]
+fn half_precision() {
+    let options = VulkanOptions { precision: MatrixPrecision::Half, ..VulkanOptions::default() };
+    let testing = Testing { matrix: MatrixPath::Best, profile: false };
+    let gpu = VulkanBackend::for_testing(options, testing).unwrap();
+    let cpu = CpuBackend::new(CpuOptions::default()).unwrap();
+    ops::weight_types(&gpu, 1e-2);
+    ops::same_as(&gpu, &cpu, 1e-2);
 }

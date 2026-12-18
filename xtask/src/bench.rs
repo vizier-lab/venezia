@@ -6,7 +6,8 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 use venezia::{
-    Backend, CancelToken, LoadOptions, Model, ModelFile, Session, SessionOptions, VulkanOptions,
+    Backend, CancelToken, LoadOptions, MatrixPrecision, Model, ModelFile, Session, SessionOptions,
+    VulkanOptions,
 };
 use venezia_core::StepInput;
 use venezia_vulkan::{Testing, VulkanBackend};
@@ -111,11 +112,12 @@ fn write(session: &mut Session, count: usize) -> Result<f64> {
     Ok(start.elapsed().as_secs_f64())
 }
 
-pub fn run(data: &Path, only: Option<&str>, out: Option<PathBuf>) -> Result {
+pub fn run(data: &Path, only: Option<&str>, out: Option<PathBuf>, half: bool) -> Result {
     let path = compare::models(data, Some(only.unwrap_or("9B")))?.remove(0);
     let pin = pins::all()?.into_iter().find(|p| p.path(data) == path).ok_or("no pin")?;
-    println!("{}", pin.name);
-    let backend = Backend::vulkan(VulkanOptions::default())?;
+    println!("{}{}", pin.name, if half { ", 16-bit fast mode" } else { "" });
+    let precision = if half { MatrixPrecision::Half } else { MatrixPrecision::Exact };
+    let backend = Backend::vulkan(VulkanOptions { precision, ..VulkanOptions::default() })?;
     let context = LONG + WRITTEN;
     let model = Model::load(ModelFile::open(&path)?, &backend, LoadOptions::new(context))?;
     let tokens = long_text(&model, LONG)?;

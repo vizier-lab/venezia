@@ -52,7 +52,30 @@ The check over 4,096 positions was added because of this. The short prompts foun
 
 Later, a faster attention shader gave results that were not numbers, for prompts whose length is no multiple of 64. `compare gpu` refused them. The shared backend tests had missed it, because their batch sizes hid it. They now use sizes that show it.
 
+## The 16-bit fast mode
+
+`VulkanOptions::precision` can be set to `MatrixPrecision::Half`. Prompts are then multiplied with the old 16-bit numbers, without the rest. Exact remains the default, and single tokens are always exact. Sums stay in 32 bits: 16-bit sums were 5% faster in `cargo xtask kernels` and raised its error from 2.9e-4 to 4.4e-4, so they were not used.
+
+`cargo xtask compare gpu --half` measures it but applies no limit. On this GPU (RTX 4070 SUPER, driver 617.42):
+
+| Model | Worst error, short prompts | Worst error, 4,096 positions | Same top token |
+|---|--:|--:|--:|
+| 2B | 0.0028 | 0.0038 | 100% |
+| 9B | 0.042 (`chat-emoji`) | 0.17 | 100% |
+
+So it fails the 0.01 limit on the 9B, as in the first run above. The top token never changed in these tests, but that was not checked with sampling, so a reply can still differ.
+
+Reading speed of the 9B, same day and machine, other programs using 13-16% of the GPU:
+
+| | Exact | 16-bit |
+|---|--:|--:|
+| Prompt of 512 | 1,062 tokens/s | 1,871 tokens/s |
+| Prompt of 10,240 | 956 tokens/s | 1,567 tokens/s |
+
+Writing is unchanged (62.8 and 53.4 tokens/s).
+
 ## Not checked
 
 - The 9B with a long prompt against the CPU. The 2B was.
 - Any GPU other than this one.
+- The 16-bit mode on models other than the 2B and 9B, and its effect on replies.

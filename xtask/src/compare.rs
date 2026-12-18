@@ -11,7 +11,7 @@ use venezia::{
 };
 
 use venezia_cpu::CpuBackend;
-use venezia_vulkan::{MatrixPath, Testing, VulkanBackend, VulkanOptions};
+use venezia_vulkan::{MatrixPath, MatrixPrecision, Testing, VulkanBackend, VulkanOptions};
 
 use crate::bench::long_text;
 use crate::engine::Engine;
@@ -152,8 +152,10 @@ fn wide(path: &Path, fast: &VulkanBackend) -> Result<scores::Distance> {
 
 /// Compares the GPU's scores with those of the CPU reference. The reference is
 /// slow, so its scores are kept in the data folder.
-pub fn gpu(data: &Path, only: Option<&str>) -> Result {
+pub fn gpu(data: &Path, only: Option<&str>, half: bool) -> Result {
     let limit = scores::tolerances()?.gpu;
+    let precision = if half { MatrixPrecision::Half } else { MatrixPrecision::Exact };
+    let options = VulkanOptions { precision, ..VulkanOptions::default() };
     let saved = data.join("scores");
     std::fs::create_dir_all(&saved)?;
     let mut wrong = 0;
@@ -212,7 +214,7 @@ pub fn gpu(data: &Path, only: Option<&str>) -> Result {
         }
         drop(reference);
 
-        let vulkan = VulkanBackend::new(VulkanOptions::default())?;
+        let vulkan = VulkanBackend::new(options)?;
         let engine = Engine::load(&path, &vulkan)?;
         for (name, answer) in &expected {
             let count = answer.tokens.len();
@@ -247,6 +249,12 @@ pub fn gpu(data: &Path, only: Option<&str>) -> Result {
             d.error,
             100.0 * d.same_top
         );
+    }
+    if half {
+        println!(
+            "Fast mode: {wrong} comparisons are above {limit}, which only exact mode must meet."
+        );
+        return Ok(());
     }
     if wrong > 0 {
         return Err(format!("{wrong} comparisons are above the limit of {limit}").into());

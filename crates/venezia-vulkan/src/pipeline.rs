@@ -40,6 +40,10 @@ shaders!(
     "mul_mat_coop_q5k",
     "mul_mat_coop_q6k",
     "mul_mat_coop_q8_0",
+    "mul_mat_half_q4k",
+    "mul_mat_half_q5k",
+    "mul_mat_half_q6k",
+    "mul_mat_half_q8_0",
     "embed_f32",
     "embed_q4k",
     "embed_q5k",
@@ -53,6 +57,7 @@ shaders!(
     "attention_split",
     "attention_coop",
     "attention_each",
+    "attention_merge",
     "linear_attention_conv",
     "linear_attention_delta",
 );

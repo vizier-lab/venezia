@@ -1,0 +1,42 @@
+#version 460
+// Adds up the pieces of `attention_each.comp`, one head of one token per group
+// of threads. Each piece is weighted by its highest score against the highest
+// of all pieces.
+#include "common.glsl"
+
+#define SIZE 256
+layout(local_size_x = SIZE) in;
+layout(constant_id = 0) const uint HEAD_DIM = 256;
+
+layout(push_constant) uniform Push {
+    Floats parts;
+    Floats y;
+    uint groups;
+    uint pieces;
+};
+
+void main() {
+    uint number = group_index();
+    if (number >= groups) {
+        return;
+    }
+    const uint STRIDE = HEAD_DIM + 2;
+    uint first = number * pieces * STRIDE;
+    float top = -1e38;
+    for (uint p = 0; p < pieces; p++) {
+        top = max(top, parts.v[first + p * STRIDE + HEAD_DIM]);
+    }
+    float sum = 0;
+    for (uint p = 0; p < pieces; p++) {
+        sum += exp(parts.v[first + p * STRIDE + HEAD_DIM] - top) *
+               parts.v[first + p * STRIDE + HEAD_DIM + 1];
+    }
+    for (uint i = gl_LocalInvocationIndex; i < HEAD_DIM; i += SIZE) {
+        float all = 0;
+        for (uint p = 0; p < pieces; p++) {
+            all += exp(parts.v[first + p * STRIDE + HEAD_DIM] - top) *
+                   parts.v[first + p * STRIDE + i];
+        }
+        y.v[number * HEAD_DIM + i] = all / sum;
+    }
+}

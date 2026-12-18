@@ -68,7 +68,9 @@ fn open_backend(
     match name {
         "cpu" => Ok(Backend::cpu(CpuOptions { threads: None, memory_limit })?),
         #[cfg(feature = "vulkan")]
-        "vulkan" => Ok(Backend::vulkan(VulkanOptions { device: None, memory_limit })?),
+        "vulkan" => {
+            Ok(Backend::vulkan(VulkanOptions { memory_limit, ..VulkanOptions::default() })?)
+        }
         _ => Err(format!("this program was built without the backend {name:?}").into()),
     }
 }

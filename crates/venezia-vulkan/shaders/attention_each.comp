@@ -1,8 +1,12 @@
 #version 460
-// Attention of one head of one token per group of threads.
+// Attention of one head of one token per group of threads, or of one piece of
+// its keys. Few tokens give too few groups to fill the GPU, so a long history is
+// cut into PIECES pieces, and `attention_merge.comp` adds them up.
 //
 // Keys are read in chunks, with one thread per key. The softmax is kept
-// relative to the highest score so far, so no list of all scores is needed.
+// relative to the highest score so far, so no list of all scores is needed. A
+// piece keeps its highest score and its sum, which is all a merge needs. The
+// pieces are those of flash decoding (Dao et al., 2023).
 #extension GL_KHR_shader_subgroup_arithmetic : require
 #include "common.glsl"
 
@@ -21,19 +25,22 @@ layout(push_constant) uniform Push {
     Halves keys;
     Halves values;
     Floats y;
+    Floats parts; // with more than one piece: each piece's result, highest score and sum
     uint heads;
     uint kv_heads;
     uint groups;
     float scale;
     uint start; // the first group, if others are done elsewhere
+    uint pieces;
 };
 
 shared float weights[SIZE];
 shared float tops[SIZE];
-shared vec4 parts[SIZE];
+shared vec4 lanes[SIZE];
 
 void main() {
-    uint number = start + group_index();
+    uint number = start + group_index() / pieces;
+    uint piece = group_index() % pieces;
     if (number >= groups) {
         return;
     }
@@ -43,6 +50,10 @@ void main() {
     uint row = kv_heads * HEAD_DIM;
     uint base = head / (heads / kv_heads) * HEAD_DIM;
     uint total = step.position + token + 1;
+    // Whole chunks per piece, so only the last chunk of a piece is short.
+    uint length = (total + pieces * SIZE - 1) / (pieces * SIZE) * SIZE;
+    uint begin = min(piece * length, total);
+    uint end = min(begin + length, total);
 
     float top = -1e38;
     float sum = 0;
@@ -52,11 +63,11 @@ void main() {
     }
     uint lane = id / (SIZE / LANES);
     uint place = id % (SIZE / LANES);
-    Floats4 query = Floats4(uint64_t(q) + 4 * uint64_t(number * HEAD_DIM));
-    for (uint first = 0; first < total; first += SIZE) {
+    AnyFloats4 query = AnyFloats4(uint64_t(q) + 4 * uint64_t(number * HEAD_DIM));
+    for (uint first = begin; first < end; first += SIZE) {
         uint t = first + id;
         float score = -1e38;
-        if (t < total) {
+        if (t < end) {
             score = 0;
             Halves4 key = Halves4(uint64_t(keys) + 2 * uint64_t(t * row + base));
             for (uint i = 0; i < HEAD_DIM / 4; i++) {
@@ -76,11 +87,11 @@ void main() {
         for (uint i = 0; i < gl_NumSubgroups; i++) {
             top = max(top, tops[i]);
         }
-        weights[id] = t < total ? exp(score - top) : 0.0;
+        weights[id] = t < end ? exp(score - top) : 0.0;
         barrier();
-        float shrink = first == 0 ? 0.0 : exp(before - top);
+        float shrink = first == begin ? 0.0 : exp(before - top);
         sum *= shrink;
-        uint count = min(SIZE, total - first);
+        uint count = min(SIZE, end - first);
         for (uint i = 0; i < EACH; i++) {
             result[i] *= shrink;
         }
@@ -103,16 +114,24 @@ void main() {
     for (uint i = 0; i < EACH; i++) {
         uint at = i * (SIZE / LANES) + place;
         barrier();
-        parts[id] = result[i];
+        lanes[id] = result[i];
         barrier();
         if (lane == 0 && at < FOURS) {
-            vec4 all = parts[place];
+            vec4 all = lanes[place];
             for (uint l = 1; l < LANES; l++) {
-                all += parts[l * (SIZE / LANES) + place];
+                all += lanes[l * (SIZE / LANES) + place];
             }
             for (uint n = 0; n < min(4, HEAD_DIM - 4 * at); n++) {
-                y.v[number * HEAD_DIM + 4 * at + n] = all[n] / sum;
+                if (pieces == 1) {
+                    y.v[number * HEAD_DIM + 4 * at + n] = all[n] / sum;
+                } else {
+                    parts.v[group_index() * (HEAD_DIM + 2) + 4 * at + n] = all[n];
+                }
             }
         }
+    }
+    if (pieces > 1 && id == 0) {
+        parts.v[group_index() * (HEAD_DIM + 2) + HEAD_DIM] = top;
+        parts.v[group_index() * (HEAD_DIM + 2) + HEAD_DIM + 1] = sum;
     }
 }

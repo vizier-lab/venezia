@@ -25,6 +25,11 @@ const MATRIX_COLUMNS: usize = 64;
 const KEY_TILE: usize = 64;
 /// As `GROUPS_X` in `common.glsl`.
 const GROUPS_X: u32 = 32_768;
+/// Groups that attention of a few tokens is spread over, by cutting a long
+/// history into pieces. Enough to fill a large GPU several times.
+const ATTENTION_GROUPS: usize = 512;
+/// Keys that `attention_each.comp` reads at a time.
+const KEY_CHUNK: usize = 256;
 /// How many different batch sizes stay recorded, besides a single token.
 const RECORDINGS: usize = 3;
 
@@ -60,6 +65,8 @@ pub struct Sizes {
     pub states: Blocks,
     values: WorkingLayout,
     step: StepLayout,
+    /// The pieces of attention, before they are added up.
+    pieces: u64,
 }
 
 impl Sizes {
@@ -72,12 +79,33 @@ impl Sizes {
             )?,
             values: WorkingLayout::new(graph, limits, ALIGN),
             step: StepLayout::new(graph, limits),
+            pieces: pieces_bytes(graph),
         })
     }
 
     pub fn working_bytes(&self) -> u64 {
-        self.values.bytes + self.step.bytes
+        self.values.bytes + self.step.bytes + self.pieces
     }
+}
+
+/// Room for the pieces of the widest attention: a result, a highest score and a
+/// sum for each group.
+fn pieces_bytes(graph: &Graph) -> u64 {
+    let widest = graph
+        .nodes()
+        .iter()
+        .filter_map(|n| match &n.op {
+            Op::Attention(a) => Some(a.head_dim),
+            _ => None,
+        })
+        .max();
+    widest.map_or(0, |dim| align_up((4 * ATTENTION_GROUPS * (dim + 2)) as u64, ALIGN))
+}
+
+/// How many pieces the history of `heads` heads is cut into, given the longest
+/// history. One piece needs no merge.
+fn attention_pieces(heads: usize, context: usize) -> usize {
+    (ATTENTION_GROUPS / heads.max(1)).clamp(1, context.div_ceil(KEY_CHUNK).max(1))
 }
 
 /// A list with one piece of memory.
@@ -116,9 +144,12 @@ pub struct VulkanPlan {
     step_layout: StepLayout,
     step: Buffer,
     step_host: Buffer,
+    pieces: Buffer,
     scores_host: Buffer,
     score_count: usize,
     matrix: MatrixPath,
+    /// Multiplies many tokens in 16 bits.
+    half: bool,
     profile: Option<Arc<Profile>>,
     _reservation: Reservation,
 }
@@ -132,10 +163,11 @@ impl VulkanPlan {
         limits: Limits,
         sizes: Sizes,
         matrix: MatrixPath,
+        half: bool,
         profile: Option<Arc<Profile>>,
         reservation: Reservation,
     ) -> Result<Self> {
-        let Sizes { states, values: layout, step: step_layout } = sizes;
+        let Sizes { states, values: layout, step: step_layout, pieces } = sizes;
         let scores = 4 * graph.score_count() as u64 * limits.outputs as u64;
         let mut copier = Copier::new(&gpu)?;
         let states = Tensors::new(&gpu, states)?;
@@ -149,6 +181,8 @@ impl VulkanPlan {
             step: Buffer::new(&gpu, step_layout.bytes, Place::Gpu)?,
             step_host: Buffer::new(&gpu, step_layout.bytes, Place::Host)?,
             step_layout,
+            // Never empty, so that it has an address.
+            pieces: Buffer::new(&gpu, pieces.max(ALIGN), Place::Gpu)?,
             scores_host: Buffer::new(&gpu, scores, Place::Host)?,
             score_count: 0,
             gpu,
@@ -156,6 +190,7 @@ impl VulkanPlan {
             weights,
             limits,
             matrix,
+            half,
             profile,
             _reservation: reservation,
         })
@@ -533,6 +568,12 @@ impl Run<'_> {
                 }
                 if tiled < self.tokens {
                     let start = tiled * a.heads;
+                    let count = number - start;
+                    let pieces = attention_pieces(count, self.plan.limits.context);
+                    let parts = self.plan.pieces.address;
+                    let parts = parts..parts + (4 * count * pieces * (a.head_dim + 2)) as u64;
+                    let mut addresses = addresses.to_vec();
+                    addresses.push(parts.start);
                     let push = Push::new(
                         &addresses,
                         &[
@@ -541,16 +582,30 @@ impl Run<'_> {
                             number as u32,
                             scale.to_bits(),
                             start as u32,
+                            pieces as u32,
                         ],
                     );
+                    let writes = if pieces > 1 { parts.clone() } else { middle..out.end };
                     work.push(call(
                         "attention_each",
                         &[a.head_dim as u32],
                         push,
-                        groups(number - start, 1),
+                        groups(count * pieces, 1),
                         reads,
-                        only(middle..out.end),
+                        only(writes),
                     ));
+                    if pieces > 1 {
+                        let push =
+                            Push::new(&[parts.start, middle], &[count as u32, pieces as u32]);
+                        work.push(call(
+                            "attention_merge",
+                            &[a.head_dim as u32],
+                            push,
+                            groups(count, 1),
+                            only(parts),
+                            only(middle..out.end),
+                        ));
+                    }
                 }
                 work
             }
@@ -634,7 +689,8 @@ impl Run<'_> {
             let (shader, constants) = match self.matrix() {
                 Some(s) => {
                     let subgroups = 256 / self.plan.gpu.subgroup_size;
-                    (format!("mul_mat_coop_{dtype}"), vec![s.m, s.n, s.k, subgroups])
+                    let kind = if self.plan.half { "half" } else { "coop" };
+                    (format!("mul_mat_{kind}_{dtype}"), vec![s.m, s.n, s.k, subgroups])
                 }
                 None => (format!("mul_mat_shared_{dtype}"), vec![]),
             };
@@ -653,7 +709,8 @@ impl Run<'_> {
             let (lanes, each) = if rows >= 2048 { (16, 4) } else { (32, 1) };
             let across = if rows >= 2048 && left > 1 { 4 } else { 1 };
             // A power of two, because it divides the 128 threads of a group.
-            let lanes = 1 << (cols / block).min(lanes).ilog2();
+            let parts = if block == 1 { cols } else { cols / 32 };
+            let lanes = 1 << parts.min(lanes).ilog2();
             let addresses = [self.weight(weight), middle_x, middle_out];
             work.push(Dispatch {
                 key: Key {

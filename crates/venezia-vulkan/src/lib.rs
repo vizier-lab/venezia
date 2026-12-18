@@ -33,6 +33,27 @@ pub struct VulkanOptions {
     /// The most GPU memory to use, in bytes. `None` means that only the free
     /// memory counts.
     pub memory_limit: Option<u64>,
+    /// How exactly weights are multiplied by many tokens at once, as when a
+    /// prompt is read. [`MatrixPrecision::Half`] changes the model's scores.
+    pub precision: MatrixPrecision,
+}
+
+/// How exactly weights are multiplied by many tokens at once.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MatrixPrecision {
+    /// Exact to about 32 bits, like the CPU backend.
+    #[default]
+    Exact,
+    /// Weights and inputs rounded to 16 bits before they are multiplied, which
+    /// reads prompts several times faster on GPUs with matrix hardware.
+    ///
+    /// **This changes the output.** Rounding to 16 bits loses about three of
+    /// the seven digits of a 32-bit number, and at a few positions a model
+    /// magnifies that error a hundred times or more, so scores can differ
+    /// clearly from [`MatrixPrecision::Exact`] and the chosen tokens can
+    /// change. Single tokens, as in writing a reply, are always multiplied
+    /// exactly. Without matrix hardware, this is the same as `Exact`.
+    Half,
 }
 
 /// Settings for tests and measurements. They are not part of the public
@@ -60,6 +81,7 @@ pub enum MatrixPath {
 /// Runs models on a GPU.
 pub struct VulkanBackend {
     gpu: Arc<Gpu>,
+    precision: MatrixPrecision,
     budget: Arc<Budget>,
     capabilities: Capabilities,
     testing: Testing,
@@ -81,6 +103,7 @@ impl VulkanBackend {
         let batch = if fast { 512 } else { 128 };
         Ok(Self {
             gpu: Arc::new(gpu),
+            precision: options.precision,
             budget: Budget::new(options.memory_limit),
             capabilities: Capabilities {
                 dtypes: DType::ALL.to_vec(),
@@ -188,6 +211,7 @@ impl Backend for VulkanBackend {
             limits,
             sizes,
             matrix,
+            self.precision == MatrixPrecision::Half,
             profile,
             reservation,
         )?;

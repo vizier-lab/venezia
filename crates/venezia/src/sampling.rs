@@ -85,9 +85,17 @@ impl Sampler {
             Sampling::Greedy => all.min_by(order).map(|(_, token)| token),
             Sampling::Random { temperature, top_k, top_p, presence_penalty, .. } => {
                 let Self { seen, candidates, .. } = self;
-                let penalty = |t| if seen.contains(&t) { presence_penalty } else { 0.0 };
                 candidates.clear();
-                candidates.extend(all.map(|(s, t)| (s - penalty(t), t)));
+                candidates.extend(all);
+                // Only through the few tokens seen so far: a lookup for each
+                // of the vocabulary's tokens cost milliseconds per token.
+                if presence_penalty != 0.0 {
+                    for &t in seen.iter() {
+                        if let Some(c) = candidates.get_mut(t as usize) {
+                            c.0 -= presence_penalty;
+                        }
+                    }
+                }
                 let k = top_k as usize;
                 if k < candidates.len() {
                     candidates.select_nth_unstable_by(k, order);

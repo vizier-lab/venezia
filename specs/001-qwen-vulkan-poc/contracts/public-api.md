@@ -9,6 +9,7 @@ let file = ModelFile::open(path)?;
 let backend = Backend::vulkan(VulkanOptions {
     device: None,                   // None: the first suitable discrete GPU
     memory_limit: Some(8 << 30),    // bytes. None: only free memory counts
+    precision: MatrixPrecision::Exact, // Half reads prompts faster and changes the scores
 })?;                                // or Backend::cpu(CpuOptions { threads, memory_limit })?
 
 let need: MemoryEstimate = file.estimate(&backend, context_length)?;
