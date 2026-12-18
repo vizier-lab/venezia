@@ -10,6 +10,7 @@
 #define ROWS 64
 #define TOKENS 128
 #define DEPTH 32
+#define PITCH (DEPTH / 4 + 2)
 #include "tile.glsl"
 
 // The size of one hardware multiplication: M x K times K x N.
@@ -45,15 +46,15 @@ void main() {
                 uint token = tile / (ROWS / M) * N;
                 Sum rest = Sum(0.0);
                 [[unroll]] for (uint k = 0; k < DEPTH; k += K) {
-                    uint l = (row * DEPTH + k) / 4;
-                    uint r = (token * DEPTH + k) / 4;
+                    uint l = row * PITCH + k / 4;
+                    uint r = token * PITCH + k / 4;
                     Left left, left_rest;
                     Right right, right_rest;
-                    coopMatLoad(left, a, l, DEPTH / 4, gl_CooperativeMatrixLayoutRowMajor);
-                    coopMatLoad(left_rest, a_rest, l, DEPTH / 4,
+                    coopMatLoad(left, a, l, PITCH, gl_CooperativeMatrixLayoutRowMajor);
+                    coopMatLoad(left_rest, a_rest, l, PITCH,
                                 gl_CooperativeMatrixLayoutRowMajor);
-                    coopMatLoad(right, b, r, DEPTH / 4, gl_CooperativeMatrixLayoutColumnMajor);
-                    coopMatLoad(right_rest, b_rest, r, DEPTH / 4,
+                    coopMatLoad(right, b, r, PITCH, gl_CooperativeMatrixLayoutColumnMajor);
+                    coopMatLoad(right_rest, b_rest, r, PITCH,
                                 gl_CooperativeMatrixLayoutColumnMajor);
                     // Added up outside of the multiplication, because the
                     // hardware's own sum loses digits. The rests can afford
