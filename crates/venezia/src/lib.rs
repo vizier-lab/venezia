@@ -64,4 +64,4 @@ pub use venezia_core::{Error, MemoryEstimate, MemoryInfo, Result};
 #[cfg(feature = "cpu")]
 pub use venezia_cpu::CpuOptions;
 #[cfg(feature = "vulkan")]
-pub use venezia_vulkan::VulkanOptions;
+pub use venezia_vulkan::{MatrixPrecision, VulkanOptions};

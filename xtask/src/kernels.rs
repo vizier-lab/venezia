@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use testkit::random::Random;
 use venezia_core::{Backend, DType, GraphBuilder, Limits, StepInput, WeightId, WeightInfo, quant};
-use venezia_vulkan::{MatrixPath, Testing, VulkanBackend, VulkanOptions};
+use venezia_vulkan::{MatrixPath, MatrixPrecision, Testing, VulkanBackend, VulkanOptions};
 
 use crate::Result;
 
@@ -14,8 +14,10 @@ const COLS: usize = 4096;
 const ROWS: usize = 12_288;
 const TOKENS: usize = 512;
 const RUNS: usize = 20;
-/// All ways calculate in 32 bits or very close to it.
+/// The exact ways calculate in 32 bits or very close to it.
 const LIMIT: f64 = 2e-6;
+/// 16-bit numbers keep about 3 digits, and a row adds up thousands of products.
+const HALF_LIMIT: f64 = 1e-2;
 
 pub fn run() -> Result {
     let mut random = Random::new(7);
@@ -39,13 +41,15 @@ pub fn run() -> Result {
     let graph = Arc::new(graph.finish(y)?);
 
     println!("Q4_K, {COLS} x {ROWS}, median of {RUNS} runs");
-    for (name, matrix) in [
-        ("matrix hardware", MatrixPath::Best),
-        ("shared memory", MatrixPath::SharedMemory),
-        ("vectors", MatrixPath::Vectors),
+    for (name, matrix, precision, limit) in [
+        ("matrix hardware", MatrixPath::Best, MatrixPrecision::Exact, LIMIT),
+        ("matrix hardware in 16 bits", MatrixPath::Best, MatrixPrecision::Half, HALF_LIMIT),
+        ("shared memory", MatrixPath::SharedMemory, MatrixPrecision::Exact, LIMIT),
+        ("vectors", MatrixPath::Vectors, MatrixPrecision::Exact, LIMIT),
     ] {
         let testing = Testing { matrix, profile: true };
-        let gpu = VulkanBackend::for_testing(VulkanOptions::default(), testing)?;
+        let options = VulkanOptions { precision, ..VulkanOptions::default() };
+        let gpu = VulkanBackend::for_testing(options, testing)?;
         if matrix == MatrixPath::Best && !gpu.has_matrix_hardware() {
             println!("  this GPU has no matrix hardware that we can use");
             continue;
@@ -72,8 +76,8 @@ pub fn run() -> Result {
                 }
             }
             let error = worst(&plan.scores()[..outputs * ROWS], &inputs, &plain, count - outputs);
-            if error > LIMIT {
-                return Err(format!("{name}: error {error:.2e} is above {LIMIT:.0e}").into());
+            if error > limit {
+                return Err(format!("{name}: error {error:.2e} is above {limit:.0e}").into());
             }
             times.sort_by(f64::total_cmp);
             let time = times[RUNS / 2];

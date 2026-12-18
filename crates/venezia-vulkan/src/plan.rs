@@ -148,6 +148,8 @@ pub struct VulkanPlan {
     scores_host: Buffer,
     score_count: usize,
     matrix: MatrixPath,
+    /// Multiplies many tokens in 16 bits.
+    half: bool,
     profile: Option<Arc<Profile>>,
     _reservation: Reservation,
 }
@@ -161,6 +163,7 @@ impl VulkanPlan {
         limits: Limits,
         sizes: Sizes,
         matrix: MatrixPath,
+        half: bool,
         profile: Option<Arc<Profile>>,
         reservation: Reservation,
     ) -> Result<Self> {
@@ -187,6 +190,7 @@ impl VulkanPlan {
             weights,
             limits,
             matrix,
+            half,
             profile,
             _reservation: reservation,
         })
@@ -685,7 +689,8 @@ impl Run<'_> {
             let (shader, constants) = match self.matrix() {
                 Some(s) => {
                     let subgroups = 256 / self.plan.gpu.subgroup_size;
-                    (format!("mul_mat_coop_{dtype}"), vec![s.m, s.n, s.k, subgroups])
+                    let kind = if self.plan.half { "half" } else { "coop" };
+                    (format!("mul_mat_{kind}_{dtype}"), vec![s.m, s.n, s.k, subgroups])
                 }
                 None => (format!("mul_mat_shared_{dtype}"), vec![]),
             };

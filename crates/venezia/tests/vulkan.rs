@@ -8,7 +8,8 @@ use common::*;
 use venezia::{Backend, VulkanOptions};
 
 fn limited(limit: u64) -> Backend {
-    Backend::vulkan(VulkanOptions { device: None, memory_limit: Some(limit) }).unwrap()
+    Backend::vulkan(VulkanOptions { memory_limit: Some(limit), ..VulkanOptions::default() })
+        .unwrap()
 }
 
 fn gpu() -> Backend {
@@ -43,7 +44,7 @@ on_the_gpu! {
 #[test]
 #[ignore = "needs a Vulkan GPU"]
 fn a_missing_gpu_is_an_error() {
-    let result = Backend::vulkan(VulkanOptions { device: Some(99), memory_limit: None });
+    let result = Backend::vulkan(VulkanOptions { device: Some(99), ..VulkanOptions::default() });
     let error = result.unwrap_err();
     assert!(matches!(&error, venezia::Error::Unsupported(m) if m.contains("0: ")), "{error}");
 }

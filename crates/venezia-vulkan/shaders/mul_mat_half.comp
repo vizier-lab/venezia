@@ -1,0 +1,5 @@
+#version 460
+// Weights times many vectors, with matrix hardware, in 16 bits. Faster than
+// `mul_mat_coop.comp`, and not exact: see `matrix.glsl`.
+#define HALF
+#include "matrix.glsl"

@@ -21,9 +21,12 @@ Usage: cargo xtask <command> [--data <folder>]
 
   fetch [--accept]      List the pinned downloads. With --accept, download and check them
   compare tokens        Compare tokens with Qwen's own tokenizer file
-  compare gpu           Compare the GPU's scores with the CPU reference
+  compare gpu [--half]  Compare the GPU's scores with the CPU reference. With --half,
+                        in 16-bit fast mode, only to show its error: no limit applies
   compare checkpoint    Compare continuing from a checkpoint with a full reread
-  bench [--out <file>]  Measure the speed on the GPU, and save a record of it
+  bench [--out <file>] [--half]
+                        Measure the speed on the GPU, and save a record of it.
+                        With --half, in 16-bit fast mode
   bench --profile       Show where the time goes on the GPU
   kernels               Time the GPU's matrix multiplication on its own
   memory                Compare the memory estimate with real use on the GPU
@@ -96,20 +99,25 @@ fn run() -> Result {
             let only = take_value(&mut args, "--model")?;
             let out = take_value(&mut args, "--out")?.map(PathBuf::from);
             let profile = take_flag(&mut args, "--profile");
+            let half = take_flag(&mut args, "--half");
             no_more(&args)?;
             if profile {
                 bench::profile(&data, only.as_deref())
             } else {
-                bench::run(&data, only.as_deref(), out)
+                bench::run(&data, only.as_deref(), out, half)
             }
         }
         "compare" => {
             let only = take_value(&mut args, "--model")?;
+            let half = take_flag(&mut args, "--half");
             let what = if args.is_empty() { String::new() } else { args.remove(0) };
             no_more(&args)?;
+            if half && what != "gpu" {
+                return Err("--half is only for compare gpu".into());
+            }
             match what.as_str() {
                 "tokens" => compare::tokens(&data, only.as_deref()),
-                "gpu" => compare::gpu(&data, only.as_deref()),
+                "gpu" => compare::gpu(&data, only.as_deref(), half),
                 "checkpoint" => compare::checkpoint(&data, only.as_deref()),
                 _ => Err(format!("cannot compare {what:?}\n\n{USAGE}").into()),
             }

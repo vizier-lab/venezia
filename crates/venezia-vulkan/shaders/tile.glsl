@@ -33,6 +33,10 @@ shared f16vec4 b_rest[TOKENS * PITCH];
         to[at] = f16vec4(near);                        \
         to##_rest[at] = f16vec4((full - near) * REST); \
     }
+#elif defined(HALF)
+shared f16vec4 a[ROWS * PITCH];
+shared f16vec4 b[TOKENS * PITCH];
+#define KEEP(to, at, value) to[at] = f16vec4(value);
 #else
 shared vec4 a[ROWS * PITCH];
 shared vec4 b[TOKENS * PITCH];

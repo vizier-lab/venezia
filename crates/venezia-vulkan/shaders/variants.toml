@@ -13,6 +13,10 @@ source = "mul_mat_coop.comp"
 variants = ["Q4K", "Q5K", "Q6K", "Q8_0"]
 
 [[shader]]
+source = "mul_mat_half.comp"
+variants = ["Q4K", "Q5K", "Q6K", "Q8_0"]
+
+[[shader]]
 source = "embed.comp"
 variants = ["F32", "Q4K", "Q5K", "Q6K", "Q8_0"]
 
