@@ -653,7 +653,8 @@ impl Run<'_> {
             let (lanes, each) = if rows >= 2048 { (16, 4) } else { (32, 1) };
             let across = if rows >= 2048 && left > 1 { 4 } else { 1 };
             // A power of two, because it divides the 128 threads of a group.
-            let lanes = 1 << (cols / block).min(lanes).ilog2();
+            let parts = if block == 1 { cols } else { cols / 32 };
+            let lanes = 1 << parts.min(lanes).ilog2();
             let addresses = [self.weight(weight), middle_x, middle_out];
             work.push(Dispatch {
                 key: Key {

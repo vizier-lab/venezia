@@ -1,11 +1,14 @@
 #version 460
 // Weights times one or a few vectors. The threads of a group share a few sets
-// of rows, and the threads of a set take turns with the blocks.
+// of rows, and the threads of a set take turns with the parts of 32 weights.
+// Many threads per row keep the GPU busy, and neighbouring threads read
+// neighbouring memory.
 //
 // Each thread works on EACH rows and ACROSS tokens at once. Every weight needs
 // a number from the vector, which is larger than the weight, so loading it once
 // for several rows saves most of the memory traffic. With several tokens, the
 // weights are loaded once for all of them.
+#extension GL_KHR_shader_subgroup_arithmetic : require
 #include "common.glsl"
 #include "unpack.glsl"
 
@@ -51,39 +54,65 @@ void main() {
     }
 #else
     uint parts = cols / 32;
-    for (uint block = lane * PARTS_PER_BLOCK; block < parts; block += LANES * PARTS_PER_BLOCK) {
-        [[unroll]] for (uint n = block; n < block + PARTS_PER_BLOCK; n++) {
-            Part p[EACH];
-            [[unroll]] for (uint r = 0; r < EACH; r++) {
-                if (first + r < rows) {
-                    p[r] = part_at(w, (first + r) * parts + n);
-                }
+    for (uint n = lane; n < parts; n += LANES) {
+        Part p[EACH];
+        [[unroll]] for (uint r = 0; r < EACH; r++) {
+            if (first + r < rows) {
+                p[r] = part_at(w, (first + r) * parts + n);
             }
-            [[unroll]] for (uint t = 0; t < ACROSS; t++) {
-                if (first_token + t < tokens) {
-                    Floats4 x4 = Floats4(uint64_t(x) + 4 * uint64_t((first_token + t) * cols));
-                    vec4 v[8];
-                    vec2 plain = vec2(0);
-                    [[unroll]] for (uint i = 0; i < 8; i++) {
-                        v[i] = x4.v[n * 8 + i];
+        }
+        [[unroll]] for (uint t = 0; t < ACROSS; t++) {
+            if (first_token + t < tokens) {
+                Floats4 x4 = Floats4(uint64_t(x) + 4 * uint64_t((first_token + t) * cols));
+                vec4 v[8];
+                vec2 plain = vec2(0);
+                [[unroll]] for (uint i = 0; i < 8; i++) {
+                    v[i] = x4.v[n * 8 + i];
 #if defined(Q4K) || defined(Q5K)
-                        plain[i / 4] += dot(v[i], vec4(1));
+                    plain[i / 4] += dot(v[i], vec4(1));
 #endif
-                    }
-                    [[unroll]] for (uint r = 0; r < EACH; r++) {
-                        if (first + r < rows) {
-                            vec2 product = vec2(0);
-                            [[unroll]] for (uint i = 0; i < 8; i++) {
-                                product[i / 4] += dot(numbers_at(p[r], i), v[i]);
-                            }
-                            sum[t * EACH + r] += dot(p[r].scale, product) + dot(p[r].offset, plain);
+                }
+                [[unroll]] for (uint r = 0; r < EACH; r++) {
+                    if (first + r < rows) {
+                        vec2 product = vec2(0);
+                        [[unroll]] for (uint i = 0; i < 8; i++) {
+                            product[i / 4] += dot(numbers_at(p[r], i), v[i]);
                         }
+                        sum[t * EACH + r] += dot(p[r].scale, product) + dot(p[r].offset, plain);
                     }
                 }
             }
         }
     }
 #endif
+    // A set fills whole subgroups, or shares one with other sets.
+    if (LANES % gl_SubgroupSize == 0) {
+        [[unroll]] for (uint i = 0; i < SUMS; i++) {
+            sum[i] = subgroupAdd(sum[i]);
+        }
+        uint count = LANES / gl_SubgroupSize;
+        if (count > 1) {
+            if (subgroupElect()) {
+                [[unroll]] for (uint i = 0; i < SUMS; i++) {
+                    sums[gl_SubgroupID * SUMS + i] = sum[i];
+                }
+            }
+            barrier();
+        }
+        if (lane == 0) {
+            [[unroll]] for (uint i = 0; i < SUMS; i++) {
+                uint row = first + i % EACH;
+                uint token = first_token + i / EACH;
+                if (row < rows && token < tokens) {
+                    for (uint s = 1; s < count; s++) {
+                        sum[i] += sums[(gl_SubgroupID + s) * SUMS + i];
+                    }
+                    y.v[token * rows + row] = sum[i];
+                }
+            }
+        }
+        return;
+    }
     [[unroll]] for (uint i = 0; i < SUMS; i++) {
         sums[gl_LocalInvocationIndex * SUMS + i] = sum[i];
     }
