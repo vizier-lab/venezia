@@ -53,6 +53,7 @@ shaders!(
     "attention_split",
     "attention_coop",
     "attention_each",
+    "attention_merge",
     "linear_attention_conv",
     "linear_attention_delta",
 );

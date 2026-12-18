@@ -41,6 +41,9 @@ source = "attention_coop.comp"
 source = "attention_each.comp"
 
 [[shader]]
+source = "attention_merge.comp"
+
+[[shader]]
 source = "linear_attention_conv.comp"
 
 [[shader]]
