@@ -68,10 +68,13 @@ void main() {
         }
         barrier();
     }
-    for (uint i = 0; i < EACH; i++) {
+    // Unrolled, so that `sum` is only indexed by constants. Otherwise it is
+    // kept in memory instead of registers, which made this shader several
+    // times slower.
+    [[unroll]] for (uint i = 0; i < EACH; i++) {
         uint tile = i * SUBGROUPS + gl_SubgroupID;
         if (tile >= TILES) {
-            break;
+            continue;
         }
         uint row = first_row + tile % (ROWS / M) * M;
         uint token = first_token + tile / (ROWS / M) * N;
