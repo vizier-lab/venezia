@@ -52,7 +52,7 @@ void main() {
     }
     uint lane = id / (SIZE / LANES);
     uint place = id % (SIZE / LANES);
-    Floats4 query = Floats4(uint64_t(q) + 4 * uint64_t(number * HEAD_DIM));
+    AnyFloats4 query = AnyFloats4(uint64_t(q) + 4 * uint64_t(number * HEAD_DIM));
     for (uint first = 0; first < total; first += SIZE) {
         uint t = first + id;
         float score = -1e38;
