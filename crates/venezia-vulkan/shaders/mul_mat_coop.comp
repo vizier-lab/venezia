@@ -22,8 +22,10 @@ const uint TILES = (ROWS / M) * (TOKENS / N);
 const uint EACH = (TILES + SUBGROUPS - 1) / SUBGROUPS;
 
 // Results at the edges are stored through here, because some of them are
-// outside the output.
-shared float edge[SUBGROUPS * M * N];
+// outside the output. Subgroups take turns with it: one for each would take
+// enough shared memory to fit fewer groups on the GPU, and only groups at the
+// edges need it.
+shared float edge[M * N];
 
 #define Sum coopmat<float, gl_ScopeSubgroup, M, N, gl_MatrixUseAccumulator>
 #define Left coopmat<float16_t, gl_ScopeSubgroup, M, K, gl_MatrixUseA>
@@ -72,26 +74,35 @@ void main() {
     // Unrolled, so that `sum` is only indexed by constants. Otherwise it is
     // kept in memory instead of registers, which made this shader several
     // times slower.
-    [[unroll]] for (uint i = 0; i < EACH; i++) {
-        uint tile = i * SUBGROUPS + gl_SubgroupID;
-        if (tile >= TILES) {
+    // The same for the whole group, so the barriers below are reached by all.
+    bool at_edge = first_row + ROWS > rows || first_token + TOKENS > tokens;
+    for (uint turn = 0; turn < (at_edge ? SUBGROUPS : 1); turn++) {
+        if (at_edge) {
+            barrier();
+        }
+        if (at_edge && gl_SubgroupID != turn) {
             continue;
         }
-        uint row = first_row + tile % (ROWS / M) * M;
-        uint token = first_token + tile / (ROWS / M) * N;
-        if (row + M <= rows && token + N <= tokens) {
-            coopMatStore(sum[i], y.v, token * rows + row, rows,
-                         gl_CooperativeMatrixLayoutColumnMajor);
-        } else if (row < rows && token < tokens) {
-            uint base = gl_SubgroupID * M * N;
-            coopMatStore(sum[i], edge, base, M, gl_CooperativeMatrixLayoutColumnMajor);
-            subgroupBarrier();
-            for (uint j = gl_SubgroupInvocationID; j < M * N; j += gl_SubgroupSize) {
-                if (row + j % M < rows && token + j / M < tokens) {
-                    y.v[(token + j / M) * rows + row + j % M] = edge[base + j];
-                }
+        [[unroll]] for (uint i = 0; i < EACH; i++) {
+            uint tile = i * SUBGROUPS + gl_SubgroupID;
+            if (tile >= TILES) {
+                continue;
             }
-            subgroupBarrier();
+            uint row = first_row + tile % (ROWS / M) * M;
+            uint token = first_token + tile / (ROWS / M) * N;
+            if (row + M <= rows && token + N <= tokens) {
+                coopMatStore(sum[i], y.v, token * rows + row, rows,
+                             gl_CooperativeMatrixLayoutColumnMajor);
+            } else if (row < rows && token < tokens) {
+                coopMatStore(sum[i], edge, 0, M, gl_CooperativeMatrixLayoutColumnMajor);
+                subgroupBarrier();
+                for (uint j = gl_SubgroupInvocationID; j < M * N; j += gl_SubgroupSize) {
+                    if (row + j % M < rows && token + j / M < tokens) {
+                        y.v[(token + j / M) * rows + row + j % M] = edge[j];
+                    }
+                }
+                subgroupBarrier();
+            }
         }
     }
 }
